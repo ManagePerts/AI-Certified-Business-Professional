@@ -1,4 +1,5 @@
-# Session 02 outline: Prompts, APIs and OpenRouter (3 hours, breaks at 1:00 and 2:00)
+# Session 02 outline: Prompts, APIs and OpenRouter (3 hours, breaks at 0:55 and 2:00)
+# v3 (2026-11-23): added module 4 "Design your own API" and the /api/classify demo step. v2 is in archive/v2_before_api_design/.
 # v2 (2026-11-16): aligned to the 8-session plan. Old 7-class version is in archive/.
 # Build: python /mnt/project-files/slide-design-system/build_deck.py class02.yaml -o class02.pptx
 # Companion files: class02_demo_script, class02_prompt_examples, class02_homework, class02_prep_checklist (.md + .pdf), demo/ (code)
@@ -17,28 +18,28 @@ slides:
   - type: agenda
     items:
       - "0:00 Recap of Session 1: three quick questions"
-      - "0:15 Anatomy of a prompt: role, context, task, constraints, format"
-      - "1:10 What an API is: request, response, JSON, status codes, keys"
-      - "1:40 OpenRouter: one API, many models"
-      - "2:10 Live demo: a small JavaScript server that talks to a model"
+      - "0:10 Anatomy of a prompt: role, context, task, constraints, format"
+      - "1:05 What an API is, and OpenRouter: one API, many models"
+      - "1:47 Design your own API: a design card for /api/classify"
+      - "2:10 Live demo: build it in Node.js and call it"
       - "2:50 Homework: three versions of the same prompt"
-    notes: "Breaks at 1:00 to 1:10 and 2:00 to 2:10. Today goes from words (prompts) to code (API). Nobody needs to be a programmer: we read code together, we do not write it from scratch."
+    notes: "Breaks at 0:55 to 1:05 and 2:00 to 2:10. Today goes from words (prompts) to code (API). Nobody needs to be a programmer: we read code together, we do not write it from scratch."
 
   - type: objectives
     intro: "By the end of this session you will be able to:"
     items:
       - "Write a **structured prompt** with the five parts"
       - "Choose between **zero-shot and few-shot** prompting for a task"
-      - "Explain an **API request and response**: endpoint, headers, JSON body, status code"
+      - "Explain and **design an API**: endpoint, JSON request and response, status codes"
       - "Run a **Node server** that calls a model, key kept safe"
     notes: "Read them out. Come back to this slide at 2:55 for a show of hands on each line."
 
-  # ---------------- Recap 0:00-0:15 ----------------
+  # ---------------- Recap 0:00-0:10 ----------------
   - type: section
     number: 0
     title: Recap of Session 1
-    description: Three questions, 15 minutes. Answer out loud.
-    notes: "0:00 to 0:15. Ask each question, give 30 seconds to think, take 2 answers, then reveal. Keep it light: wrong answers are welcome."
+    description: Three questions, 10 minutes. Answer out loud.
+    notes: "0:00 to 0:10. Ask each question, give 30 seconds to think, take 2 answers, then reveal. Keep it light: wrong answers are welcome."
 
   - type: quiz
     question: What is a token?
@@ -69,14 +70,14 @@ slides:
         points: ["Happens once, before release", "Learns patterns from huge amounts of text", "Costs months and millions", "Knowledge stops at a cut-off date"]
       - heading: Inference
         points: ["Happens every time you ask", "Uses the trained model to predict an answer", "Takes seconds, costs per token", "This is what an API call does"]
-    notes: "Ask first: 'What is the difference between training and inference?' Then show this slide. Key line: every API call today is inference. We never train anything in this course. 0:15 move on."
+    notes: "Ask first: 'What is the difference between training and inference?' Then show this slide. Key line: every API call today is inference. We never train anything in this course. 0:10 move on."
 
-  # ---------------- Module 1: Prompts 0:15-1:00 ----------------
+  # ---------------- Module 1: Prompts 0:10-0:55 ----------------
   - type: section
     number: 1
     title: Anatomy of a prompt
     description: Brief the model like a smart new colleague on day one.
-    notes: "0:15 to 1:00, 45 minutes. Teaching 25 minutes, activity 15 minutes, quiz 5 minutes."
+    notes: "0:10 to 0:55, 45 minutes. Teaching 25 minutes, activity 15 minutes, quiz 5 minutes."
 
   - type: quote
     quote: "If a smart new colleague would need to ask you questions before starting, the model needs those answers in the prompt."
@@ -171,7 +172,7 @@ slides:
     format: Pairs
     deliverable: Two before-and-after prompts
     tools: "Any chat assistant; class02_prompt_examples sheet"
-    notes: "0:40 to 0:55. Weak prompts on the sheet: (1) 'write a job ad', (2) 'make a plan for the meeting', (3) 'reply to this angry customer'. Walk around. At 0:52 ask 2 pairs to read their best rewrite."
+    notes: "0:35 to 0:50. Weak prompts on the sheet: (1) 'write a job ad', (2) 'make a plan for the meeting', (3) 'reply to this angry customer'. Walk around. At 0:47 ask 2 pairs to read their best rewrite."
 
   - type: quiz
     question: "\"Write a product description.\" Which part is most clearly missing?"
@@ -182,19 +183,19 @@ slides:
       - Nothing, it is complete
     answer: B
     explanation: "The task is there (write a description). What is missing is context: which product, for whom, where it will appear. Constraints and format are missing too."
-    notes: "Answer B. 0:55 to 1:00. Then break: back at 1:10."
+    notes: "Answer B. 0:50 to 0:55. Then break: back at 1:05."
 
   - type: quote
     quote: "Break · 10 minutes"
-    attribution: "Back at 1:10. Please check that Node is installed: open PowerShell and type node -v"
-    notes: "1:00 to 1:10. During the break, help anyone whose node -v fails (install LTS from nodejs.org, then open a NEW PowerShell)."
+    attribution: "Back at 1:05. Please check that Node is installed: open PowerShell and type node -v"
+    notes: "0:55 to 1:05. During the break, help anyone whose node -v fails (install LTS from nodejs.org, then open a NEW PowerShell)."
 
-  # ---------------- Module 2: APIs 1:10-2:00 ----------------
+  # ---------------- Module 2: APIs 1:05-1:47 ----------------
   - type: section
     number: 2
     title: What an API is
     description: How one program asks another program for something.
-    notes: "1:10 to 1:40 API basics (30 minutes), 1:40 to 2:00 OpenRouter (20 minutes)."
+    notes: "1:05 to 1:35 API basics (30 minutes), 1:35 to 1:47 OpenRouter (12 minutes), then 1:47 to 2:00 we design our own API."
 
   - type: process
     title: An API is the waiter between you and the kitchen
@@ -290,7 +291,7 @@ slides:
     number: 3
     title: OpenRouter
     description: One API and one key for hundreds of models.
-    notes: "1:40 to 2:00. Keep it general: what OpenRouter is and how a model name looks. No price lists."
+    notes: "1:35 to 1:47. Keep it general: what OpenRouter is and how a model name looks. No price lists."
 
   - type: cards
     title: Why use one API for many models
@@ -330,16 +331,60 @@ slides:
       - Inside the prompt text
     answer: B
     explanation: "The key stays on the server in an environment variable. The browser talks to our server, and only the server talks to OpenRouter."
-    notes: "Answer B. Then break: back at 2:10. During the break: everyone creates an OpenRouter key and saves it somewhere private."
+    notes: "Answer B. 1:45 to 1:47. Now we stop being only users of an API and design one of our own."
+
+  # ---------------- Module 3: Design your own API 1:47-2:00 ----------------
+  - type: section
+    number: 4
+    title: Design your own API
+    description: Decide what goes in and what comes out before writing one line of code.
+    notes: "1:47 to 2:00. Teaching 5 minutes, pairs activity 7 minutes, 1 minute to share. In the demo after the break we build exactly this design in Node.js."
+
+  - type: content
+    title: An API design is a promise to whoever calls it
+    lead: "Write it down first. Then the code, the tests and n8n in Session 4 all follow the same promise."
+    bullets:
+      - "**Method and path:** what action, which door. Example: POST /api/classify"
+      - "**Request:** the JSON the caller must send, and what is required"
+      - "**Response:** the JSON you promise to send back on success"
+      - "**Errors:** which status code for which problem, with a clear message"
+      - "**Behind the door:** the prompt, the model and the settings stay hidden"
+    notes: "1:48 to 1:50. Analogy from the restaurant: the menu is the design. The kitchen can change cooks (models) without changing the menu. That is why the caller never sends a prompt to /api/classify, only text."
+
+  - type: table
+    title: "Design card: POST /api/classify"
+    header: [Part, Our decision]
+    rows:
+      - ["Method and path", "POST /api/classify"]
+      - ["Request body", "{ \"text\": \"the customer message\" }, required, up to 2,000 characters"]
+      - ["Success (200)", "{ \"category\": complaint | order | question | other, \"priority\": high | medium | low, \"summary\" }"]
+      - ["Errors", "400 text missing, empty or too long · 502 the model broke the JSON format · 401, 429 passed through"]
+      - ["Behind the door", "Few-shot prompt from Module 1, temperature 0, JSON only, labels checked in code"]
+    notes: "1:50 to 1:53. Read it row by row. Ask: 'Why 502 and not 200 when the model answers in the wrong format?' Because the caller was promised clean labels; a broken answer is a failure of our server, not of the caller. Ask: 'Why temperature 0?' Same message, same label (Session 1)."
+
+  - type: activity
+    label: Activity 2 · 7 min
+    title: Write a design card for your own endpoint
+    goal: Turn one task from your Session 1 homework into an API someone could call.
+    steps:
+      - "Pick **one task**: summarise, translate, reply, extract, classify"
+      - "Write **method and path**, e.g. POST /api/summarise"
+      - "Write the **request JSON** and the **response JSON**"
+      - "Add **two errors** and their status codes"
+    time: 1:53 to 2:00
+    format: Pairs
+    deliverable: One design card on paper or in Notepad
+    tools: Design card template (class02_homework)
+    notes: "Walk around. Typical mistakes: the request contains the whole prompt (it should contain only the data), no limit on length, no error for empty input. At 1:59 one pair reads theirs. Then break: back at 2:10. During the break: everyone creates an OpenRouter key."
 
   - type: quote
     quote: "Break · 10 minutes"
     attribution: "Back at 2:10. Create your OpenRouter key now: openrouter.ai, Keys, Create API Key"
     notes: "2:00 to 2:10. Copy the demo folder to learners via USB or a shared link (without your .env)."
 
-  # ---------------- Module 3: Demo 2:10-3:00 ----------------
+  # ---------------- Module 4: Demo 2:10-3:00 ----------------
   - type: section
-    number: 4
+    number: 5
     title: "Live demo"
     description: "A small Node.js server that talks to a model. No extra packages; the key stays in an environment variable."
     notes: "2:10 to 2:50 demo and hands-on, 2:50 to 3:00 homework and close. Follow class02_demo_script."
@@ -361,7 +406,8 @@ slides:
       - "**Step 2:** node server.js, then open http://localhost:3000"
       - "**Step 3:** weak vs structured vs few-shot prompt, then the raw JSON"
       - "**Step 4:** call the same endpoint from PowerShell"
-      - "**Step 5:** break it on purpose: wrong key, wrong model, empty prompt"
+      - "**Step 5:** our own endpoint, **/api/classify**, built from the design card"
+      - "**Step 6:** break it on purpose: wrong key, wrong model, empty text"
     notes: "Backup if the internet or OpenRouter is down: $env:MOCK=\"1\"; node server.js gives fake answers marked (MOCK). Say clearly that it is a fake answer."
 
   - type: image_text
@@ -376,6 +422,18 @@ slides:
     image_label: "Prompt Playground screenshot"
     notes: "Screenshot taken in MOCK mode; in class the answer comes from a real model. Load weak prompt, send; load structured, send; compare. Then few-shot: should return 'Complaint'."
 
+  - type: image_text
+    title: "From design card to code: /api/classify"
+    lead: "One new route in server.js, next to /api/chat. The page has a new Classify box."
+    points:
+      - "**Check the input** first: missing, empty or too long gives 400"
+      - "**Call the model** with the few-shot prompt and temperature 0"
+      - "**Check the answer:** find the JSON, keep only allowed labels"
+      - "**Keep the promise:** a broken answer becomes 502, never bad data"
+    image: images/classify_screenshot.png
+    image_label: "Classify box on the Prompt Playground"
+    notes: "2:26 to 2:31. Open server.js and scroll to the comment block 'Our own endpoint': the design card is written there as a comment. Show the three samples on the page, then call it from PowerShell: Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/classify -ContentType 'application/json' -Body '{\"text\":\"My order is late\"}'. Screenshot taken in MOCK mode, where answers come from keyword rules, not a model. In Session 4, n8n calls this same endpoint with an HTTP Request node."
+
   - type: table
     title: Break it on purpose, read the status code
     header: [Try this, You will see, Lesson]
@@ -384,7 +442,7 @@ slides:
       - ["Model box: abc/not-a-model", "400 with a message", "Model string must exist"]
       - ["Send an empty prompt", "400 from our server", "Validate input first"]
       - ["Stop the server (Ctrl+C), click Send", "Could not reach the server", "No server, no answer"]
-    notes: "Undo each change before the next one. These four errors are 90% of what learners will meet at home."
+    notes: "Five minutes only: do rows 1 and 3 live, read rows 2 and 4. Undo each change before the next one. These four errors are 90% of what learners will meet at home."
 
   - type: activity
     label: Hands-on
@@ -394,13 +452,13 @@ slides:
       - "Copy .env.example to .env and paste **your** key"
       - "Run **node step1_hello.js** and read the status code"
       - "Run **node server.js** and open localhost:3000"
-      - "Send your Activity 1 prompt; change the model once"
+      - "Send your Activity 1 prompt, then **classify** one message of your own"
       - "Open the raw JSON and find the token count"
-    time: 25 minutes
+    time: 15 minutes
     format: Individual, help your neighbour
     deliverable: A screenshot of your answer (without the key)
     tools: "Node 18+, OpenRouter key, demo folder"
-    notes: "2:25 to 2:50. Common blockers: .env saved as .env.txt; old PowerShell window before Node install; port 3000 in use ($env:PORT=\"3001\"). Learners without a key can use MOCK mode and pair with a neighbour."
+    notes: "2:35 to 2:50. Common blockers: .env saved as .env.txt; old PowerShell window before Node install; port 3000 in use ($env:PORT=\"3001\"). Learners without a key can use MOCK mode and pair with a neighbour."
 
   - type: activity
     label: Homework
@@ -422,7 +480,7 @@ slides:
     items:
       - "Five parts: **role, context, task, constraints, format**"
       - "Start zero-shot; add **examples** when you need a consistent pattern"
-      - "An API call is **method, URL, headers, body**; the answer is JSON plus a **status code**"
+      - "Design the API first: **method, path, request, response, errors**; then code it"
       - "**One key, many models;** the key lives in **.env**"
     notes: "2:55. Back to the objectives: show of hands on each. Preview Session 3: same idea, but the model runs on your own laptop with Ollama. Ask everyone to bring their RAM size."
 

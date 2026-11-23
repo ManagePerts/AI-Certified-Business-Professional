@@ -21,6 +21,10 @@ const fake = http.createServer((req, res) => {
     if (req.headers.authorization !== "Bearer sk-or-v1-test") return send(401, { error: { code: 401, message: "No auth credentials found" } });
     if (prompt === "RATE") return send(429, { error: { code: 429, message: "Rate limit exceeded: free-models-per-day" } });
     if (prompt === "ERR200") return send(200, { error: { code: 502, message: "Provider returned error" } });
+    const reply = (content) => send(200, { id: "gen-124", model: lastRequest.body.model, choices: [{ index: 0, finish_reason: "stop", message: { role: "assistant", content } }], usage: { prompt_tokens: 150, completion_tokens: 20, total_tokens: 170 } });
+    if (prompt.includes("BADJSON")) return reply("Sure! This looks like a complaint.");
+    if (prompt.includes("WRONGLABEL")) return reply('{"category":"angry","priority":"urgent","summary":"x"}');
+    if (prompt.startsWith("Message:")) return reply('Here you go: {"category":"Complaint","priority":"HIGH","summary":"Order is late."}');
     send(200, {
       id: "gen-123", model: lastRequest.body.model, object: "chat.completion",
       choices: [{ index: 0, finish_reason: "stop", message: { role: "assistant", content: "Hello from the fake model" } }],
@@ -40,6 +44,7 @@ function startApp(extraEnv = {}) {
   });
 }
 
+const classify = (body, raw) => fetch(`http://localhost:${APP_PORT}/api/classify`, { method: "POST", headers: { "Content-Type": "application/json" }, body: raw ?? JSON.stringify(body) });
 const post = (body, raw) => fetch(`http://localhost:${APP_PORT}/api/chat`, { method: "POST", headers: { "Content-Type": "application/json" }, body: raw ?? JSON.stringify(body) });
 
 (async () => {
@@ -75,6 +80,19 @@ const post = (body, raw) => fetch(`http://localhost:${APP_PORT}/api/chat`, { met
     r = await post({ prompt: "RATE" }); d = await r.json(); assert.equal(r.status, 429); assert.match(d.error, /Rate limit/); ok("upstream 429 passed through");
     r = await post({ prompt: "ERR200" }); d = await r.json(); assert.equal(r.status, 502); assert.match(d.error, /Provider/); ok("error inside a 200 -> 502");
     r = await fetch(`http://localhost:${APP_PORT}/nope`); assert.equal(r.status, 404); ok("unknown route -> 404");
+
+    // Our own endpoint: POST /api/classify
+    r = await classify({ text: "My order is 3 days late" }); d = await r.json();
+    assert.equal(r.status, 200); assert.equal(d.category, "complaint"); assert.equal(d.priority, "high"); assert.equal(d.summary, "Order is late.");
+    assert.equal(lastRequest.body.temperature, 0); assert.equal(lastRequest.body.messages[0].role, "system");
+    assert.equal(lastRequest.body.messages[1].content, 'Message: "My order is 3 days late"');
+    ok("POST /api/classify: JSON found, labels cleaned, temperature 0");
+    r = await classify({}); assert.equal(r.status, 400); ok("classify: missing text -> 400");
+    r = await classify({ text: "   " }); assert.equal(r.status, 400); ok("classify: empty text -> 400");
+    r = await classify({ text: "x".repeat(2001) }); assert.equal(r.status, 400); ok("classify: too long -> 400");
+    r = await classify(null, "{oops"); assert.equal(r.status, 400); ok("classify: bad JSON -> 400");
+    r = await classify({ text: "BADJSON" }); d = await r.json(); assert.equal(r.status, 502); assert.match(d.modelAnswer, /complaint/); ok("classify: model ignored JSON -> 502");
+    r = await classify({ text: "WRONGLABEL" }); assert.equal(r.status, 502); ok("classify: label outside the list -> 502");
     app.kill();
 
     // Wrong key -> 401
@@ -90,6 +108,7 @@ const post = (body, raw) => fetch(`http://localhost:${APP_PORT}/api/chat`, { met
     // Mock mode
     app = await startApp({ OPENROUTER_API_KEY: "", MOCK: "1" });
     r = await post({ prompt: "Hi" }); d = await r.json(); assert.equal(r.status, 200); assert.match(d.reply, /MOCK/); ok("MOCK=1 works with no key");
+    r = await classify({ text: "طلبيتي متأخر 3 أيام" }); d = await r.json(); assert.equal(r.status, 200); assert.equal(d.category, "complaint"); assert.match(d.summary, /MOCK/); ok("MOCK=1 classify works offline");
     app.kill();
 
     // step1_hello.js

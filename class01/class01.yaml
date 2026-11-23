@@ -1,4 +1,6 @@
-# Session 01 outline: AI concepts and history (3 hours, breaks at 1:00 and 2:00)
+# Session 01 outline: AI concepts, LLMs, and from chat to agents (3 hours, breaks at 0:50 and 2:10)
+# v4 (2026-11-23): added module 3 "From chat to agents" (copy-paste, generative AI, tools, MCP, agentic AI)
+#   and Demo 4; history merged into one slide; demos shortened. v3 is in archive/v3_before_agents/.
 # v3 (2026-11-16): rebuilt for the 8-session plan "دورة الذكاء الاصطناعي والأتمتة".
 # Times in notes are minutes from the start of the session (0:00 = start).
 # Build: python /mnt/project-files/slide-design-system/build_deck.py class01.yaml -o class01.pptx
@@ -11,7 +13,7 @@ slides:
   # ---------------------------------------------------------------- 0:00 to 0:20 · welcome, intros, survey
   - type: cover
     title: "AI and\nAutomation"
-    subtitle: "Session 01 · AI concepts and history"
+    subtitle: "Session 01 · AI concepts, LLMs and agents"
     date: "[Date] · 3 hours · two 10-minute breaks"
     notes: "Before start: projector on, survey link and QR code ready, three AI tabs open for the demo (see prep checklist). Play quiet music while people arrive. 0:00: welcome everyone, phones on silent, Wi-Fi password on the board."
 
@@ -45,36 +47,36 @@ slides:
     header: [Session, Topic, Live demo]
     rows:
       - ["01 · 02", "AI concepts · Prompts, APIs and OpenRouter", "Several models · a small JS server"]
-      - ["03 · 04", "Local models with Ollama · Automation with n8n", "Tool calling · a full workflow"]
-      - ["05 · 06", "Claude features · Claude with MCP and n8n", "Project, Artifact, Skill · Claude runs a workflow"]
+      - ["03 · 04", "Local models with Ollama · Automation with n8n", "Tool calling · Gmail workflow, Claude builds it over MCP"]
+      - ["05 · 06", "Claude features · Claude as an agent across tools", "Project, Artifact, Skill · an agent with approvals"]
       - ["07 · 08", "Solutions with Claude · Capstone", "Live dashboard · your own automation"]
-    notes: "0:20. One minute. The arc: understand (1), talk to models (2, 3), automate (4), use Claude well (5, 6, 7), build your own (8). The daily task they wrote in the survey becomes their capstone in Session 8."
+    notes: "0:20. One minute. The arc: understand (1), talk to models (2, 3), automate and connect Claude to n8n (4), use Claude well and as an agent (5, 6, 7), build your own (8). The daily task they wrote in the survey becomes their capstone in Session 8."
 
   - type: agenda
     items:
       - "What AI, ML, deep learning and generative AI mean"
-      - "Narrow vs general AI, and 70 years of history"
       - "How large language models work"
-      - "Live demo: several models, tokens and a hallucination test"
+      - "From chat to agents: copy-paste, tools, MCP, agentic AI"
+      - "Live demo: models, tokens, hallucinations and an agent"
       - "What AI can and cannot do"
       - "Questions and homework"
-    notes: "Breaks at 1:00 and 2:00, 10 minutes each. Today is mostly concepts; the hands-on build starts in Session 2. Keep laptops open from 2:10 for the demo."
+    notes: "Breaks at 0:50 and 2:10, 10 minutes each. Today is mostly concepts; the hands-on build starts in Session 2. Keep laptops open from 2:20 for the demo."
 
   - type: objectives
     intro: "By the end of this session you will be able to:"
     items:
       - "Explain the difference between **AI, machine learning, deep learning and generative AI**"
-      - "Describe the key moments from **the Turing test to ChatGPT**"
       - "Explain **tokens, next-word prediction, context window and temperature** in plain words"
+      - "Describe four levels of AI use: **chat, generative AI, tools (MCP), agents**"
       - "Identify a **hallucination** and decide when AI output needs checking"
-    notes: "Read the first line out loud. Come back to this slide at 2:55 and ask for a show of hands on each line."
+    notes: "Read the first line out loud. Come back to this slide at 2:56 and ask for a show of hands on each line."
 
-  # ---------------------------------------------------------------- 0:20 to 1:00 · module 1
+  # ---------------------------------------------------------------- 0:20 to 0:50 · module 1
   - type: section
     number: 1
     title: What AI is and how we got here
-    description: The words people mix up, and seventy years in forty minutes.
-    notes: "0:21. Module 1 runs to 1:00. Park side questions on the board under 'Later'."
+    description: The words people mix up, and seventy years in ten minutes.
+    notes: "0:21. Module 1 runs to 0:50. Park side questions on the board under 'Later'."
 
   - type: content
     title: AI is a goal, not one technology
@@ -85,7 +87,7 @@ slides:
       - "**Predict:** demand next month, the next word in a sentence"
       - "**Create:** write, draw, translate, generate code"
       - "You already use it daily: maps, spam filters, face unlock, recommendations"
-    notes: "0:22 to 0:26. Ask: 'Who used AI today before coming here?' Most hands stay down. Then list maps traffic, spam filter, phone face unlock, YouTube recommendations, keyboard autocomplete. Everyone raises a hand. Point: AI is older and wider than ChatGPT."
+    notes: "0:22 to 0:25. Ask: 'Who used AI today before coming here?' Most hands stay down. Then list maps traffic, spam filter, phone face unlock, YouTube recommendations, keyboard autocomplete. Everyone raises a hand. Point: AI is older and wider than ChatGPT."
 
   - type: table
     title: Four terms, each one inside the one before
@@ -95,7 +97,7 @@ slides:
       - ["Machine learning", "Learns patterns from examples instead of hand-written rules", "Spam filter, bank fraud alert"]
       - ["Deep learning", "Machine learning with many-layered neural networks", "Face unlock, speech to text"]
       - ["Generative AI", "Deep learning models that create new text, images, audio or code", "ChatGPT, Claude, Gemini, image generators"]
-    notes: "0:26 to 0:34. Draw four nested circles on the board: AI > ML > DL > GenAI. Every generative AI tool is deep learning, every deep learning model is machine learning, every ML system is AI; not the other way round. LLMs (large language models) are the text branch of generative AI: the engine inside ChatGPT, Claude and Gemini. Check question: 'Is a spam filter generative AI?' No: it classifies, it does not create."
+    notes: "0:25 to 0:31. Draw four nested circles on the board: AI > ML > DL > GenAI. Every generative AI tool is deep learning, every deep learning model is machine learning, every ML system is AI; not the other way round. LLMs (large language models) are the text branch of generative AI: the engine inside ChatGPT, Claude and Gemini. Check question: 'Is a spam filter generative AI?' No: it classifies, it does not create."
 
   - type: two_column
     title: "Machine learning flips programming around"
@@ -104,7 +106,7 @@ slides:
         points: ["A person writes the rules", "Rules + data → answers", "Example: if amount > 1,000 JOD, flag it", "Breaks when the world changes", "Easy to explain every decision"]
       - heading: Machine learning
         points: ["The machine learns the rules", "Data + answers → rules (a model)", "Example: learn fraud from past cases", "Retrain with new data", "Harder to explain why it decided"]
-    notes: "0:34 to 0:38. Use the fraud example: a rule catches only what someone thought of; a model learns patterns from thousands of past fraud cases. Real systems mix both: a model scores the risk, a rule decides what to do with the score."
+    notes: "0:31 to 0:34. Use the fraud example: a rule catches only what someone thought of; a model learns patterns from thousands of past fraud cases. Real systems mix both: a model scores the risk, a rule decides what to do with the score."
 
   - type: cards
     title: Narrow AI is everywhere; general AI is still a debate
@@ -118,28 +120,19 @@ slides:
       - heading: Why it matters
         marker: "?"
         text: "Chatbots feel general because language covers many topics. They still fail in ways a person would not."
-    notes: "0:38 to 0:42. Ask: 'Is ChatGPT narrow or general?' Let them argue for a minute. Fair answer: it is far broader than older narrow AI, but there is no agreed definition of AGI and no agreed example of it today. Avoid predictions with dates; say experts disagree."
-
-  - type: process
-    title: "1950 to 1993: big ideas, then two AI winters"
-    steps:
-      - {heading: "1950", text: "Alan Turing asks 'Can machines think?' and proposes the imitation game, later called the Turing test."}
-      - {heading: "1956", text: "Dartmouth workshop. The name 'artificial intelligence' becomes a field."}
-      - {heading: "1966", text: "ELIZA, an early chatbot, fools some users with simple rules."}
-      - {heading: "1974–80", text: "First AI winter: promises fail, funding is cut."}
-      - {heading: "1987–93", text: "Second AI winter: expert systems prove costly and fragile."}
-    notes: "0:42 to 0:50. Turing's 1950 paper 'Computing Machinery and Intelligence' proposed the imitation game: if a judge cannot tell machine from human in a text chat, should we say it thinks? The term 'artificial intelligence' came from the 1955 proposal by McCarthy, Minsky, Rochester and Shannon for the 1956 summer workshop at Dartmouth College. ELIZA (Joseph Weizenbaum, MIT) matched keywords and reflected questions back, yet people opened up to it: lesson, fluent text feels intelligent. AI winter = a period when hype ran ahead of results and money dried up. Winter dates are approximate; sources differ by a year or two. Lesson for today: hype cycles are not new."
+    notes: "0:34 to 0:36. Ask: 'Is ChatGPT narrow or general?' Let them argue for a minute. Fair answer: it is far broader than older narrow AI, but there is no agreed definition of AGI and no agreed example of it today. Avoid predictions with dates; say experts disagree."
 
   - type: table
-    title: "1997 to today: learning beats rules"
+    title: "Seventy years in six moments"
     header: [Year, Milestone, Why it mattered]
     rows:
-      - ["1997", "IBM Deep Blue beats chess champion Garry Kasparov", "Raw search power wins a 'thinking' game"]
-      - ["2012", "AlexNet wins the ImageNet image contest by a wide margin", "Deep learning on GPUs takes off"]
-      - ["2017", "Google researchers publish the Transformer ('Attention Is All You Need')", "The design behind today's language models"]
+      - ["1950", "Alan Turing asks 'Can machines think?' (the Turing test)", "Sets the question the field still argues about"]
+      - ["1956", "Dartmouth workshop names 'artificial intelligence'", "AI becomes a research field"]
+      - ["1974–93", "Two AI winters: promises fail, funding is cut", "Hype cycles are not new"]
+      - ["2012", "AlexNet wins the ImageNet contest by a wide margin", "Deep learning on GPUs takes off"]
+      - ["2017", "Google publishes the Transformer ('Attention Is All You Need')", "The design behind today's language models"]
       - ["2022", "OpenAI releases ChatGPT (30 November)", "AI reaches the public through a chat box"]
-      - ["2023 →", "Claude, Gemini and many open models follow", "Competition, lower cost, local models"]
-    notes: "0:50 to 0:56. AlexNet (Krizhevsky, Sutskever, Hinton, University of Toronto) cut the ImageNet top-5 error to about 15% when the runner-up had about 26%. The Transformer paper (Vaswani et al., 2017) introduced attention: the model looks at all words in a passage at once and weighs how they relate. GPT stands for Generative Pre-trained Transformer. Claude's first public release was in March 2023 (Anthropic). Open models such as Llama, Mistral and Qwen are what we run locally in Session 3."
+    notes: "0:36 to 0:44. Eight minutes for seventy years: one sentence per row, no more. Turing's 1950 paper 'Computing Machinery and Intelligence' proposed the imitation game. The term 'artificial intelligence' came from the 1955 proposal by McCarthy, Minsky, Rochester and Shannon for the 1956 Dartmouth workshop. Between the winters, ELIZA (1966, MIT) fooled people with simple rules: fluent text feels intelligent. Winter dates are approximate; sources differ by a year or two. Mention in passing: 1997 IBM Deep Blue beats Kasparov at chess. AlexNet (Krizhevsky, Sutskever, Hinton) cut ImageNet top-5 error to about 15% when the runner-up had about 26%. GPT stands for Generative Pre-trained Transformer. Since 2023 Claude, Gemini and open models (Llama, Mistral, Qwen) followed; open models are what we run locally in Session 3."
 
   - type: cards
     title: "Why now: three things arrived together"
@@ -153,26 +146,26 @@ slides:
       - heading: Algorithms
         marker: "3"
         text: "The Transformer made it practical to train very large language models."
-    notes: "0:56 to 0:58. One line each. Bridge to the break: 'After the break we open the box: how does a model like this actually produce an answer?'"
+    notes: "0:44 to 0:47. One line each. Bridge to the break: 'After the break we open the box: how does a model like this actually produce an answer?'"
 
   - type: quiz
     question: "A spam filter that learns from emails people marked as spam is…"
     options: [Rule-based AI only, Machine learning, Generative AI, Not AI at all]
     answer: B
     explanation: "It learns patterns from labelled examples and classifies. It does not create new content, so it is not generative."
-    notes: "0:58 to 1:00. Hands up for each option. Then announce the break: back at 1:10."
+    notes: "0:47 to 0:50. Hands up for each option. Then announce the break: back at 1:00."
 
   - type: quote
     quote: "Break · 10 minutes"
-    attribution: "Back at 1:10"
-    notes: "1:00 to 1:10. Remind anyone who has not sent the survey to do it now."
+    attribution: "Back at 1:00"
+    notes: "0:50 to 1:00. Remind anyone who has not sent the survey to do it now."
 
-  # ---------------------------------------------------------------- 1:10 to 2:00 · module 2
+  # ---------------------------------------------------------------- 1:00 to 1:43 · module 2
   - type: section
     number: 2
     title: How large language models work
     description: Tokens, prediction, training, context, temperature and hallucination.
-    notes: "1:10. Module 2 runs to 2:00. Six ideas, about 7 minutes each, and two quiz questions."
+    notes: "1:00. Module 2 runs to 1:43. Six ideas, about 6 minutes each, and two quiz questions. No break before Module 3."
 
   - type: content
     title: Models read tokens, not words
@@ -183,7 +176,7 @@ slides:
       - "Arabic usually needs **more tokens** than English for the same meaning"
       - "Limits and prices are counted in **tokens**, not words or characters"
       - "We will see real token counts in the demo"
-    notes: "1:11 to 1:18. The 3/4-word rule of thumb comes from OpenAI's own guidance for English. Do not promise exact splits: each model family has its own tokenizer, so the same sentence gives different counts. Why it matters: context limits, cost (Session 2) and speed are all in tokens. Arabic often costs more tokens because many tokenizers were trained mostly on English text; the demo shows it live."
+    notes: "1:01 to 1:07. The 3/4-word rule of thumb comes from OpenAI's own guidance for English. Do not promise exact splits: each model family has its own tokenizer, so the same sentence gives different counts. Why it matters: context limits, cost (Session 2) and speed are all in tokens. Arabic often costs more tokens because many tokenizers were trained mostly on English text; the demo shows it live."
 
   - type: table
     title: "An LLM predicts the next token, one at a time"
@@ -193,7 +186,7 @@ slides:
       - ["The capital of Jordan is", " a", "Low"]
       - ["The capital of Jordan is", " Irbid", "Very low"]
       - ["The capital of Jordan is Amman", " .", "High"]
-    notes: "1:18 to 1:25. The model scores every possible next token, picks one, adds it to the text, and repeats. That loop is the whole answer. The chances on the slide are illustrative, not measured. Key line: the model has learned patterns of language, not a database of facts. It produces the most plausible continuation, which is usually true for common facts and less reliable for rare ones. Ask: 'Why does it know Amman but might invent the phone number of a small shop in Salt?'"
+    notes: "1:07 to 1:14. The model scores every possible next token, picks one, adds it to the text, and repeats. That loop is the whole answer. The chances on the slide are illustrative, not measured. Key line: the model has learned patterns of language, not a database of facts. It produces the most plausible continuation, which is usually true for common facts and less reliable for rare ones. Ask: 'Why does it know Amman but might invent the phone number of a small shop in Salt?'"
 
   - type: two_column
     title: Training builds the model; inference uses it
@@ -202,7 +195,7 @@ slides:
         points: ["Read huge amounts of text", "Adjust billions of parameters", "Weeks or months on many GPUs", "Knowledge stops at a cut-off date", "Then tuned to follow instructions"]
       - heading: Inference (every time you ask)
         points: ["Your prompt goes in", "The fixed model predicts tokens", "Seconds, on a server or your laptop", "Does not learn from your chat", "This is what you pay for per token"]
-    notes: "1:25 to 1:32. Parameters = the numbers inside the model that training adjusts. After pre-training, companies fine-tune the model with human feedback so it follows instructions and behaves like an assistant. Common myth: 'it learns from my chat'. During inference the model's parameters do not change. Some apps store chat history or memory, and some providers may use chats for future training depending on the plan and settings; that is a policy question, not the model learning live. Session 3 runs inference on your own laptop."
+    notes: "1:14 to 1:19. Parameters = the numbers inside the model that training adjusts. After pre-training, companies fine-tune the model with human feedback so it follows instructions and behaves like an assistant. Common myth: 'it learns from my chat'. During inference the model's parameters do not change. Some apps store chat history or memory, and some providers may use chats for future training depending on the plan and settings; that is a policy question, not the model learning live. Session 3 runs inference on your own laptop."
 
   - type: content
     title: The context window is the model's working memory
@@ -213,7 +206,7 @@ slides:
       - "Anything **outside** the window does not exist for the model"
       - "Your company files, last week's meeting, today's news: not there unless you add them"
       - "Give context on purpose: it is the cheapest way to better answers"
-    notes: "1:32 to 1:39. Analogy: a very well-read new colleague who has never seen your company files and only remembers what is on the desk in front of them. The desk is the context window. Sizes range from a few thousand tokens in small local models to hundreds of thousands, and some models advertise around a million; check the model page because it changes. Knowledge cut-off is different: it is where the training data stops. Search or uploaded files bring newer facts into the context."
+    notes: "1:19 to 1:25. Analogy: a very well-read new colleague who has never seen your company files and only remembers what is on the desk in front of them. The desk is the context window. Sizes range from a few thousand tokens in small local models to hundreds of thousands, and some models advertise around a million; check the model page because it changes. Knowledge cut-off is different: it is where the training data stops. Search or uploaded files bring newer facts into the context."
 
   - type: cards
     title: Temperature controls how adventurous the next token is
@@ -227,7 +220,7 @@ slides:
       - heading: High
         marker: H
         text: "Picks less likely tokens more often. Creative and surprising, but more errors. Good for brainstorming."
-    notes: "1:39 to 1:45. Temperature is a setting on the API and in playgrounds, not in normal chat apps. Show it with the same prompt: 'Suggest a name for a falafel shop.' At low temperature you get the same name every time; at high you get wild ones. Note: low temperature makes answers consistent, not correct. A model can be consistently wrong. In Session 2 we set temperature ourselves through the API."
+    notes: "1:25 to 1:30. Temperature is a setting on the API and in playgrounds, not in normal chat apps. Show it with the same prompt: 'Suggest a name for a falafel shop.' At low temperature you get the same name every time; at high you get wild ones. Note: low temperature makes answers consistent, not correct. A model can be consistently wrong. In Session 2 we set temperature ourselves through the API."
 
   - type: cards
     title: Hallucination is fluent, confident and wrong
@@ -241,36 +234,133 @@ slides:
       - heading: How to reduce it
         marker: "3"
         text: "Give it the source document, allow 'I don't know', ask for sources and open them, verify key facts."
-    notes: "1:45 to 1:53. Real case to mention: in 2023 a New York lawyer filed a brief citing court cases ChatGPT had invented (Mata v. Avianca); the court sanctioned the lawyers. Tell your own story from the intro. Web search reduces but does not remove hallucination: the model can still misread or misquote a real page. Key line: fluent is not the same as true."
+    notes: "1:30 to 1:37. Real case to mention: in 2023 a New York lawyer filed a brief citing court cases ChatGPT had invented (Mata v. Avianca); the court sanctioned the lawyers. Tell your own story from the intro. Web search reduces but does not remove hallucination: the model can still misread or misquote a real page. Key line: fluent is not the same as true."
 
   - type: quiz
     question: "What is the model doing when it writes an answer?"
     options: [Looking up a database of facts, Predicting the next token again and again, Copying a stored answer, Searching the web every time]
     answer: B
     explanation: "It predicts one likely token at a time from patterns learned in training plus what is in the context window."
-    notes: "1:53 to 1:56."
+    notes: "1:37 to 1:40."
 
   - type: quiz
     question: "You want the same category every time when sorting 500 customer emails. Temperature should be…"
     options: [High, Low, It does not matter, As high as possible for accuracy]
     answer: B
     explanation: "Low temperature gives consistent output. Remember it makes answers repeatable, not automatically correct."
-    notes: "1:56 to 2:00. Then announce the break: back at 2:10, laptops open, signed in to at least two AI tools."
+    notes: "1:40 to 1:43. Then go straight into Module 3: 'We know how a model writes. Now: how do people actually use it, from copy-paste to agents?'"
+
+  # ---------------------------------------------------------------- 1:43 to 2:10 · module 3
+  - type: section
+    number: 3
+    title: "From chat to agents"
+    description: Four levels of using AI, from copy-paste to an assistant that acts for you.
+    notes: "1:43. Module 3 runs to 2:10. This is the map for the whole course: every later session lives on one of these four levels."
+
+  - type: process
+    title: Four levels of using AI
+    steps:
+      - {heading: "Copy-paste chat", text: "You paste text into ChatGPT, Claude or Gemini and copy the answer back. You do all the moving."}
+      - {heading: "Generative AI everywhere", text: "AI that creates text, images, voice, video and code, often built into apps you already use."}
+      - {heading: "AI with tools", text: "The model can search, read your files or check a calendar. MCP is the standard plug for these tools."}
+      - {heading: "Agents", text: "You give a goal; the AI plans, uses tools step by step, checks results, and asks you before risky steps."}
+    notes: "1:44 to 1:47. Ask: 'Which level are you at today?' Most people are at level 1. Course map: Sessions 1 and 2 = levels 1 and 2, Session 3 = level 3 (tool calling), Session 4 = Claude builds an n8n workflow over MCP (levels 3 and 4), Sessions 5 to 8 = agents you can trust."
+
+  - type: two_column
+    title: "Level 1: copy-paste works, until it doesn't"
+    columns:
+      - heading: Good for
+        points: ["Drafting an email or a post", "Summarising a long document", "Explaining a term or a contract clause", "Brainstorming ideas and names", "Quick translation"]
+      - heading: Where it breaks
+        points: ["You move every input and output by hand", "Private data pasted into a website", "It knows nothing you did not paste", "Nothing happens unless you do it", "Hard to repeat the same way every day"]
+    notes: "1:47 to 1:50. Copy-paste is the right start and stays useful forever. The right column is why the course goes further: the same task, done every day, should become an API call (Session 2) or an automation (Session 4). Privacy point: check your company's policy before pasting customer data; business plans usually do not train on your data, free consumer plans may, depending on settings."
+
+  - type: table
+    title: Generative AI creates far more than text
+    header: [It creates, Everyday example, Watch out for]
+    rows:
+      - ["Text", "Emails, reports, summaries, translations", "Invented facts and sources"]
+      - ["Images", "Social posts, product mock-ups, slides", "Wrong text inside images, rights to use"]
+      - ["Voice and audio", "Read-aloud, meeting notes, voice assistants", "Voice cloning and scam calls"]
+      - ["Video", "Short clips, avatars, ad drafts", "Deepfakes; always label AI video"]
+      - ["Code", "Formulas, scripts, small apps", "Code that runs but is wrong or unsafe"]
+    notes: "1:50 to 1:53. Same idea on every row: the model predicts the next piece (a token, a patch of pixels, a slice of sound). Ask the room for one example per row from their own work. Deepfake and voice-clone scams are a real risk: agree a code word with family for urgent money requests."
+
+  - type: content
+    title: Pick the tool by the job, not by the brand
+    lead: "Tools change every month. The job stays the same, so learn the category first."
+    bullets:
+      - "**Chat assistants:** ChatGPT, Claude, Gemini, Microsoft Copilot"
+      - "**Research with sources:** chat with web search, Perplexity, NotebookLM for your own files"
+      - "**Meetings and notes:** note-takers built into Teams, Zoom and Google Meet"
+      - "**Images and design:** Canva, image generation inside the chat assistants"
+      - "**Automation:** n8n, Zapier, Make: AI inside a workflow that runs without you (Session 4)"
+    notes: "1:53 to 1:56. Do not recommend one brand as 'the best'; say which job each is good at and that most have free tiers with limits. Ask: 'Which of these does your company already pay for?' Often Copilot or Gemini comes free with the office suite."
+
+  - type: process
+    title: "Level 3: tools let the model do, not just talk"
+    steps:
+      - {heading: "You ask", text: "'Is there a meeting with Ahmad next week?'"}
+      - {heading: "Model picks a tool", text: "It cannot see your calendar, so it asks the app to run 'search calendar'."}
+      - {heading: "App runs it", text: "The app, not the model, calls the calendar and gets the result."}
+      - {heading: "Result goes back", text: "The answer is added to the context window."}
+      - {heading: "Model answers", text: "'Yes, Tuesday at 10:00.' Now it is based on your real data."}
+    notes: "1:56 to 1:59. Key line: the model only writes text; the app around it does the actions. This is called tool calling or function calling. We build one ourselves in Session 3 with a local model. Web search, file upload and 'connectors' in ChatGPT and Claude all work this way."
+
+  - type: cards
+    title: "MCP: one standard plug for every tool"
+    cards:
+      - heading: What it is
+        marker: "M"
+        text: "Model Context Protocol: an open standard, started by Anthropic in 2024, for connecting AI apps to tools and data. Think USB-C for AI."
+      - heading: How it works
+        marker: "C"
+        text: "An MCP server wraps one tool (Gmail, Drive, n8n, a database). An AI app such as Claude connects to it and can use its actions."
+      - heading: Why it matters
+        marker: "P"
+        text: "Build a connector once, use it from any AI app that speaks MCP. In Session 4 Claude builds an n8n workflow for you over MCP."
+    notes: "1:59 to 2:03. Before MCP, every AI app needed its own custom connector for every tool: many apps x many tools. With MCP each tool needs one server and each app one client. Claude, ChatGPT, Gemini, VS Code and n8n all support MCP today. Safety: an MCP server can act with your accounts, so install only servers you trust and keep approvals on."
+
+  - type: process
+    title: "Level 4: an agent works in a loop"
+    steps:
+      - {heading: "Goal", text: "'Find this week's unpaid invoices and draft a polite reminder for each.'"}
+      - {heading: "Plan", text: "The agent splits the goal into steps."}
+      - {heading: "Act", text: "It uses a tool: search email, read a sheet, write a draft."}
+      - {heading: "Check", text: "It reads the result and decides the next step, or fixes a mistake."}
+      - {heading: "You approve", text: "Before anything leaves: send, pay, delete. A person stays in charge."}
+    notes: "2:03 to 2:06. Agentic AI = a model that runs this loop by itself with tools, until the goal is done. Examples today: Claude with connectors, ChatGPT agent mode, coding agents. Agents are powerful and still make mistakes, so the 'approve' step is not optional for anything that sends money, emails or deletes data."
+
+  - type: two_column
+    title: A chatbot answers you; an agent does the task
+    columns:
+      - heading: Chatbot (levels 1 and 2)
+        points: ["One question, one answer", "Works only with what you paste", "You do the next step", "Mistakes stay on the screen"]
+      - heading: Agent (levels 3 and 4)
+        points: ["One goal, many steps", "Reaches your tools through MCP", "It does the steps, you approve", "Mistakes can reach real systems"]
+    notes: "2:06 to 2:08. Last row is the important one: more power means more care. That is why Sessions 4 to 8 always include testing and approval steps."
+
+  - type: quiz
+    question: "Which one is agentic AI?"
+    options: ["Pasting a report into a chat to summarise it", "An app that writes a poem when asked", "An assistant that reads new emails, files invoices in a sheet and drafts replies for approval", "A spam filter"]
+    answer: C
+    explanation: "It has a goal, uses tools over several steps and keeps a person in the loop. A and B are levels 1 and 2; D is classic machine learning."
+    notes: "2:08 to 2:10. Then announce the break: back at 2:20, laptops open, signed in to at least two AI tools."
 
   - type: quote
     quote: "Break · 10 minutes"
-    attribution: "Back at 2:10 · laptops open for the demo"
-    notes: "2:00 to 2:10. Open the demo tabs and the prompt file now (see demo script)."
+    attribution: "Back at 2:20 · laptops open for the demo"
+    notes: "2:10 to 2:20. Open the demo tabs and the prompt file now (see demo script). Check that Claude has web search or one connector ready for Demo 4."
 
-  # ---------------------------------------------------------------- 2:10 to 2:50 · demo
+  # ---------------------------------------------------------------- 2:20 to 2:50 · demo
   - type: section
-    number: 3
+    number: 4
     title: "Live demo: see it for yourself"
-    description: Same question on several models, a token viewer, and a hallucination test.
-    notes: "2:10 to 2:50. Full step-by-step script, exact prompts and backup plan: class01_demo_script. Learners follow on their own laptops where they can."
+    description: Several models, a token viewer, a hallucination test, and an agent at work.
+    notes: "2:20 to 2:50. Four short demos, keep to the clock. Full step-by-step script, exact prompts and backup plan: class01_demo_script. Learners follow on their own laptops where they can."
 
   - type: activity
-    label: Demo 1 · 15 min
+    label: Demo 1 · 10 min
     title: One question, several models
     goal: See that models differ, and that the same model can answer differently twice.
     steps:
@@ -278,14 +368,14 @@ slides:
       - "Compare: **accuracy, Arabic quality, following the instructions**"
       - "Press **regenerate** once: does the answer change?"
       - "Vote: which answer would you send as it is?"
-    time: 2:10 to 2:25
+    time: 2:20 to 2:30
     format: Trainer on screen, learners follow
     deliverable: A show-of-hands vote
     tools: ChatGPT, Claude, Gemini (or OpenRouter chat)
     notes: "Exact prompts in the demo script. Use a new chat in every tool so memory and earlier messages do not affect the result. Do not argue for a winner; let the room vote. Link back: regenerate shows sampling and temperature at work."
 
   - type: activity
-    label: Demo 2 · 10 min
+    label: Demo 2 · 5 min
     title: Count the tokens
     goal: See how text becomes tokens, and why Arabic costs more.
     steps:
@@ -293,14 +383,14 @@ slides:
       - "Paste an English sentence and read the token count"
       - "Paste the same meaning in **Arabic**, then in **Jordanian dialect**"
       - "Try a number, an email address and an emoji"
-    time: 2:25 to 2:35
+    time: 2:30 to 2:35
     format: Trainer on screen, learners follow
     deliverable: Token counts written on the board
     tools: "Token viewer (link in the demo script)"
     notes: "Write the three counts on the board: English, standard Arabic, dialect. Expect Arabic to need more tokens; the exact numbers depend on the tokenizer, so do not promise a ratio. Each colour block on the screen is one token."
 
   - type: activity
-    label: Demo 3 · 15 min
+    label: Demo 3 · 10 min
     title: The hallucination test
     goal: Catch a model inventing details about something that does not exist.
     steps:
@@ -308,11 +398,26 @@ slides:
       - "Mark each answer: **invented details** or **said it does not know**"
       - "Ask a follow-up: 'Give me the source.' Open any link it gives"
       - "Retry with: 'If you are not sure it exists, say so'"
-    time: 2:35 to 2:50
+    time: 2:35 to 2:45
     format: Trainer on screen, learners try one model
     deliverable: Score on the board
     tools: Two or three chat models, web search off then on
     notes: "The fake topics are in the demo script and were invented for this course. Results vary by model and version; some models refuse correctly, which is also a good lesson. If every model refuses, use the backup prompt that pushes harder. Key line: a confident tone tells you nothing about truth."
+
+  - type: activity
+    label: Demo 4 · 5 min
+    title: Watch an agent work
+    goal: See levels 3 and 4 live, after only talking about them.
+    steps:
+      - "Give Claude a **goal**, not a question (prompt in the demo script)"
+      - "Watch it **pick tools**: web search or a connector"
+      - "Count the **steps** it takes before answering"
+      - "Spot where a **person** should approve"
+    time: 2:45 to 2:50
+    format: Trainer on screen
+    deliverable: The room names each step out loud
+    tools: Claude with web search or one connector
+    notes: "Keep it short and visual. Expand the tool-use steps so the room sees each search or connector call. Ask: 'Which of these steps would you want to approve before it happens?' Bridge: in Session 4 Claude does this with n8n over MCP and builds a whole workflow for us."
 
   # ---------------------------------------------------------------- 2:50 to 3:00 · activity + Q&A
   - type: activity
@@ -337,13 +442,13 @@ slides:
         points: ["Drafting and rewriting for tone", "Summarising long documents", "Brainstorming and structuring ideas", "Translating and explaining", "Classifying and extracting data"]
       - heading: Needs a person
         points: ["Facts, numbers and sources", "Recent events without search", "Context it was never given", "Exact maths without a tool", "Decisions with accountability"]
-    notes: "2:56. One minute, as the answer to the activity. Bridge: Sessions 2 to 8 are about using the left column well and building checks for the right column."
+    notes: "2:56. One minute, as the answer to the activity. Bridge: Sessions 2 to 8 are about using the left column well, letting agents act only with approval, and building checks for the right column."
 
   - type: takeaways
     items:
       - "AI ⊃ machine learning ⊃ deep learning ⊃ generative AI"
-      - "Data, GPUs and the Transformer took us from AlexNet to ChatGPT"
       - "An LLM predicts tokens; it knows only its training and its context"
+      - "Copy-paste → generative AI → tools (MCP) → agents that act with your approval"
       - "Fluent is not true: check facts, numbers and sources"
     notes: "2:57. Back to the objectives slide for a show of hands. Homework on the next slide."
 
@@ -352,7 +457,7 @@ slides:
     lead: "Write one short paragraph (5 to 8 sentences) and send it before Session 2."
     bullets:
       - "**One task** you do every week that takes time"
-      - "**Which part** AI could do: draft, summarise, classify, extract, answer"
+      - "**Which part** AI could do (draft, summarise, classify, extract) and at **which level** (1 to 4)"
       - "**What you would still check** yourself, and why"
       - "**One risk:** private data, wrong facts, or tone"
       - "Bonus: try it once with any AI tool and add one line on the result"
