@@ -1,0 +1,858 @@
+{
+  "name": "Session 04 · Message triage (offline, rules only)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "triage-c",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "26160ee6-a5d1-499e-a2a6-baad202eec36",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "980deeca-4409-4fa2-853a-f7b9eb6df606"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "70f16da2-3195-4ba3-ba86-68fde4f04852",
+              "name": "name",
+              "value": "={{ $json.body.name || 'Unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "789bbf8f-a4ac-4585-9d2f-73f65d38356c",
+              "name": "channel",
+              "value": "={{ $json.body.channel || 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "aecf540d-aa76-466a-beb3-57f18fa77b14",
+              "name": "text",
+              "value": "={{ ($json.body.message || '').trim() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1a8241f7-feee-4424-ba4e-519a7707ef82",
+      "name": "Clean input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "362e58df-92eb-4a98-8e73-773e95037fa2",
+              "leftValue": "={{ $json.text }}",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1a8bd960-fa05-4461-8a66-402fdd1dbbac",
+      "name": "Empty message?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1d24688f-c505-4990-ba51-e5568ae0ccc9",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "ناقص"
+                  },
+                  {
+                    "id": "69b5add9-f54c-4a71-b638-7cfecf889123",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "متأخر"
+                  },
+                  {
+                    "id": "c5483741-5866-48cd-b004-f6010a67d8de",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "تأخير"
+                  },
+                  {
+                    "id": "dceaaee2-e7a6-443c-a7d6-8a667867e3cc",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "تأخرت"
+                  },
+                  {
+                    "id": "6567096e-5011-4c74-a2a2-26ff1f6b12fc",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "مكسور"
+                  },
+                  {
+                    "id": "9b40aa68-3515-4a11-88f8-3f7f02fa906f",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "سيء"
+                  },
+                  {
+                    "id": "b9071fd5-1d17-4583-99d5-e4c22ebc66fd",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "زعلان"
+                  },
+                  {
+                    "id": "29fd4791-8d52-4594-acda-e24accc939a6",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "ما حدا رد"
+                  },
+                  {
+                    "id": "9cf67423-e21c-4db9-815c-f8c715b11be8",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "برجع"
+                  },
+                  {
+                    "id": "3560a90b-ded2-43c4-a0c0-648c252fb9e3",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "استرجاع"
+                  },
+                  {
+                    "id": "ba53962c-48d7-4dfa-bb5f-f89652d1f557",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "late"
+                  },
+                  {
+                    "id": "4a3cd4cb-277f-4d41-990f-41dcdaac4aa7",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "broken"
+                  },
+                  {
+                    "id": "c067b9a3-21a1-492d-82f8-160d469b46c9",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "missing"
+                  },
+                  {
+                    "id": "50d77eac-c0c4-4689-a830-3eb22d3242f2",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "refund"
+                  },
+                  {
+                    "id": "ebe96a26-42e0-4bfa-a6a0-8230f4138f4e",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "angry"
+                  },
+                  {
+                    "id": "70907a6a-1d4d-4924-afba-434b8c321ce9",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "complaint"
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "complaint"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "007f2a0b-d673-4e26-b84f-8a1e76b6c3ae",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "بدي اطلب"
+                  },
+                  {
+                    "id": "e3660a77-9c4b-46d0-b1d9-afa3f5bbec9b",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "بدي أطلب"
+                  },
+                  {
+                    "id": "04886e44-5e8b-4cb0-877e-ce235a7c1f0b",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "طلبية جديدة"
+                  },
+                  {
+                    "id": "18c9d3dd-83cc-4466-9b5d-7fe0d226a814",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "اطلب"
+                  },
+                  {
+                    "id": "4094266a-0947-4ca4-ba0f-d3b3960af60c",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "أطلب"
+                  },
+                  {
+                    "id": "a82b6300-3ee9-483c-b09b-46f5c6725743",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "order"
+                  },
+                  {
+                    "id": "4869c572-6c8b-453c-9305-eea076e0906e",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "boxes"
+                  },
+                  {
+                    "id": "c271a28d-c0b5-430f-b7c3-65207db48662",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "buy"
+                  },
+                  {
+                    "id": "6055fe58-321d-46f7-83e4-427e7eae54e3",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "deliver"
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "order"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "21d2b86a-c928-453c-a832-0986057fe517",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "؟"
+                  },
+                  {
+                    "id": "b9fa55e3-034d-4683-837d-1387a292cfec",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "?"
+                  },
+                  {
+                    "id": "2b72646c-46d1-4c5f-9847-e502a249dc87",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "شو"
+                  },
+                  {
+                    "id": "2c09e634-8391-49f5-8480-c138a201e9a1",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "هل"
+                  },
+                  {
+                    "id": "5a874867-d852-43fb-b20f-2f0adf2b36c8",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "وين"
+                  },
+                  {
+                    "id": "2781a956-6292-48f0-bbb2-4c82c4f1fcdd",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "متى"
+                  },
+                  {
+                    "id": "098bd8cf-ac17-45bd-8282-281e462dd390",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "كم"
+                  },
+                  {
+                    "id": "804bb5ce-2e6b-4184-ac6e-3d98478f2743",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "what"
+                  },
+                  {
+                    "id": "62a45414-69a4-4133-a0af-6892ff0bd5cd",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "when"
+                  },
+                  {
+                    "id": "d12f240d-fed7-40b4-b044-a2f513f50a1a",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "where"
+                  },
+                  {
+                    "id": "6ce03bec-7b65-418a-aae0-67a696806083",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "how"
+                  },
+                  {
+                    "id": "1e2f2da9-a000-49a1-86fe-d4839475a92c",
+                    "leftValue": "={{ $json.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "do you"
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "question"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "other",
+          "ignoreCase": true
+        }
+      },
+      "id": "27c42de7-3e6e-4217-a2f8-8cadbb6e0755",
+      "name": "Route by keywords",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        680,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e9999115-3296-4782-ab79-ce3765644fbb",
+              "name": "Category",
+              "value": "complaint",
+              "type": "string"
+            },
+            {
+              "id": "2d25ab77-e19b-4f85-9c2a-146b71d22b18",
+              "name": "Priority",
+              "value": "high",
+              "type": "string"
+            },
+            {
+              "id": "0c68acec-969e-4ed0-9e00-e26f1e3209d9",
+              "name": "NextAction",
+              "value": "Call the customer within 1 hour and offer a fix",
+              "type": "string"
+            },
+            {
+              "id": "f0a56ca7-64ad-44cd-9712-64622ad3edbc",
+              "name": "Summary",
+              "value": "={{ $json.text.slice(0, 80) || '(empty message)' }}",
+              "type": "string"
+            },
+            {
+              "id": "18c96d80-b44c-4ac7-9e0d-2bcadec99534",
+              "name": "Note",
+              "value": "rules only, no AI",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "b697a70e-5a37-4e39-9f3d-d68e6df47cc4",
+      "name": "Complaint",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        920,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "56fff0c6-bccb-4bae-916d-06f39f498f78",
+              "name": "Category",
+              "value": "order",
+              "type": "string"
+            },
+            {
+              "id": "4892122e-6005-413e-ab39-54e9b520aadd",
+              "name": "Priority",
+              "value": "medium",
+              "type": "string"
+            },
+            {
+              "id": "e6f2209f-1de9-4157-b60e-719c583cfbe8",
+              "name": "NextAction",
+              "value": "Confirm stock and delivery date by email today",
+              "type": "string"
+            },
+            {
+              "id": "e4f954ee-c178-46ba-abeb-4476397a6c6d",
+              "name": "Summary",
+              "value": "={{ $json.text.slice(0, 80) || '(empty message)' }}",
+              "type": "string"
+            },
+            {
+              "id": "4e3ba4a8-5c8c-48d3-892e-5b8e39bea95f",
+              "name": "Note",
+              "value": "rules only, no AI",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "f11175d8-21a3-4b1b-ae92-9c84f3d77272",
+      "name": "Order",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        920,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "25f4d1b7-4fff-414d-9655-16fd26f070cd",
+              "name": "Category",
+              "value": "question",
+              "type": "string"
+            },
+            {
+              "id": "bc27aab3-0bb0-459a-8bd3-6bf2d032a1a9",
+              "name": "Priority",
+              "value": "low",
+              "type": "string"
+            },
+            {
+              "id": "dd635752-e239-4be2-b882-9b1d4a97bd27",
+              "name": "NextAction",
+              "value": "Send the FAQ answer within 24 hours",
+              "type": "string"
+            },
+            {
+              "id": "5740b6f5-d7e2-457f-bedf-613084053425",
+              "name": "Summary",
+              "value": "={{ $json.text.slice(0, 80) || '(empty message)' }}",
+              "type": "string"
+            },
+            {
+              "id": "e73267db-641d-4979-aab9-aafe33f66623",
+              "name": "Note",
+              "value": "rules only, no AI",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "0b3c1a50-c827-4fef-ac0a-cf5882dbbb48",
+      "name": "Question",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        920,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9427c4cd-23d0-471b-aec6-c44b4cc30f67",
+              "name": "Category",
+              "value": "other",
+              "type": "string"
+            },
+            {
+              "id": "38e47373-1c0c-415a-b381-67faa536782d",
+              "name": "Priority",
+              "value": "low",
+              "type": "string"
+            },
+            {
+              "id": "5e7eaa04-f977-4bd3-8479-3670d0709c59",
+              "name": "NextAction",
+              "value": "A person reviews this message manually",
+              "type": "string"
+            },
+            {
+              "id": "bb92d97a-0287-425e-af12-e2a7a442d0c2",
+              "name": "Summary",
+              "value": "={{ $json.text.slice(0, 80) || '(empty message)' }}",
+              "type": "string"
+            },
+            {
+              "id": "57dbcbc7-83a5-44cb-b2a6-28554984b108",
+              "name": "Note",
+              "value": "rules only, no AI",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "5bfaa96c-00f4-480d-a8bc-ac997f3466fe",
+      "name": "Other",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        920,
+        680
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'message is empty' }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "8f364479-4ad7-41d6-ac6a-8f5416ad839a",
+      "name": "Reject empty",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        680,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, category: $json.Category, priority: $json.Priority, summary: $json.Summary, note: $json.Note, nextAction: $json.NextAction }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "9e5d8dbd-efc5-4e5b-8f8d-30411ce27468",
+      "name": "Respond to caller",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1180,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Emergency demo: no internet, no accounts, no AI\nRules (keywords) instead of AI. Use it if Wi-Fi, OpenRouter, Google or Telegram fail.\nGood teaching moment: compare these fixed rules with the AI version. Which one understands *\"الكرتونة وصلت مفتوحة\"*?\n\nTest URL: `/webhook-test/triage-c`",
+        "width": 640,
+        "height": 260
+      },
+      "id": "553c9fe7-1a0d-44cb-9f8f-f18cb9e22ade",
+      "name": "Sticky: setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -180
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Clean input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean input": {
+      "main": [
+        [
+          {
+            "node": "Empty message?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Empty message?": {
+      "main": [
+        [
+          {
+            "node": "Reject empty",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route by keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by keywords": {
+      "main": [
+        [
+          {
+            "node": "Complaint",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Order",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Question",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Other",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Complaint": {
+      "main": [
+        [
+          {
+            "node": "Respond to caller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order": {
+      "main": [
+        [
+          {
+            "node": "Respond to caller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Question": {
+      "main": [
+        [
+          {
+            "node": "Respond to caller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Other": {
+      "main": [
+        [
+          {
+            "node": "Respond to caller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

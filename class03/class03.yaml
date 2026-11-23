@@ -1,0 +1,399 @@
+# Session 03 outline: Local models and Ollama (3 hours, breaks 1:00-1:10 and 2:00-2:10)
+# v2 (2026-11-16): rebuilt for the 8-session plan. Old n8n deck is in archive/v1_n8n_7class_plan/
+# Build: python /mnt/project-files/slide-design-system/build_deck.py class03.yaml -o class03.pptx
+# Companion files: class03_demo_script, class03_hardware_guide, class03_homework, class03_prep_checklist (.md + .pdf), demo/
+meta:
+  course: AI and Automation Course
+  footer: "AI and Automation Course  ·  Session 03"
+
+slides:
+  - type: cover
+    title: "AI and\nAutomation"
+    subtitle: "Session 03 · Local models and Ollama"
+    date: "[Date] · 3 hours"
+    notes: "قبل البداية بـ 20 دقيقة: Ollama شغّال على جهازك، الموديل محمّل (شغّل node 1_chat.mjs مرة warm-up)، PowerShell مفتوح بمجلد demo بخط كبير (Ctrl + Scroll). اطلب من اللي بيوصلوا يفتحوا ollama.com/download ويبلشوا ينزّلوا Ollama إذا ما نزّلوه بالبيت."
+
+  - type: agenda
+    items:
+      - "Recap: APIs, keys and prompts from Session 2"
+      - "Cloud or local: privacy, cost, offline, speed"
+      - "Model size: parameters, quantization, RAM and VRAM"
+      - "Function calling: how a model asks for help"
+      - "Hands-on: install Ollama, run a model, call its API"
+      - "Live demo: a local model that uses tools"
+    notes: "0:00. استراحتين: 1:00 لـ 1:10 و 2:00 لـ 2:10. قول للطلاب: آخر ساعة كلها ديمو وتطبيق، فخلّوا اللابتوب مشحون."
+
+  - type: objectives
+    intro: "After these 3 hours you will be able to:"
+    items:
+      - "Decide **when to run a model locally** and when the cloud is better"
+      - "Choose a model size that **fits your laptop's RAM**"
+      - "Install Ollama, **run a model** and call it from code on localhost:11434"
+      - "Explain and test **tool calling** with a local model"
+    notes: "اقرأ الأهداف بصوت عالي. ارجع لهاي السلايد بآخر الحصة واسأل: مين حاسس إنه بيقدر يعمل كل وحدة؟"
+
+  # ---------------- 0:00 - 0:15 Recap ----------------
+  - type: section
+    number: 1
+    title: Recap of Session 2
+    description: Fifteen minutes to reconnect APIs and prompts.
+    notes: "0:00 لـ 0:15. اسأل الأسئلة قبل ما تعرض الخيارات. خلّي الطلاب يجاوبوا بصوت عالي أو برفع الإيد."
+
+  - type: quiz
+    question: "Where should an API key live in your code?"
+    options:
+      - "Inside the prompt, so the model knows it"
+      - "In an environment variable, outside the code"
+      - "In a comment at the top of the script"
+      - "In the URL of every request"
+    answer: B
+    explanation: "Keys stay out of code and prompts: environment variable or a secrets store."
+    notes: "الجواب B. ذكّرهم بسيرفر الجلسة 2: المفتاح كان بـ OPENROUTER_API_KEY. اليوم المفاجأة: Ollama المحلي ما بيحتاج مفتاح أصلاً، لأنه على جهازك."
+
+  - type: quiz
+    question: "What is the difference between the system message and the user message?"
+    options:
+      - "There is no difference, both are the same"
+      - "The system message is only for errors"
+      - "The system message sets the rules and role; the user message is the request"
+      - "The user message is sent first, the system message last"
+    answer: C
+    explanation: "System sets behaviour for the whole chat; user carries each request."
+    notes: "الجواب C. سؤال ثالث شفهي بدون سلايد: شو الـ endpoint؟ (العنوان اللي بنبعتله الطلب، مثل /api/v1/chat/completions بـ OpenRouter). اليوم الـ endpoint رح يكون http://localhost:11434/api/chat."
+
+  - type: content
+    title: Same request, different address
+    lead: "In Session 2 the model lived in someone else's data centre. Today it lives on your laptop."
+    bullets:
+      - "Session 2: **openrouter.ai** + API key + pay per token"
+      - "Session 3: **localhost:11434** + no key + no bill"
+      - "Same idea: messages in JSON, an answer back in JSON"
+      - "What changes: privacy, speed, and which models you can run"
+    notes: "0:12 لـ 0:15. هاي سلايد الجسر. ارسم على اللوح سهمين: لابتوب ← إنترنت ← سيرفر الشركة، وتحته لابتوب ← نفس اللابتوب. localhost يعني: هاد الجهاز نفسه."
+
+  # ---------------- 0:15 - 1:00 Concepts ----------------
+  - type: section
+    number: 2
+    title: Cloud or local
+    description: Where your model runs changes privacy, cost and speed.
+    notes: "0:15 لـ 1:00. 45 دقيقة شرح: cloud مقابل local (15 د)، حجم الموديل (20 د)، function calling (10 د)."
+
+  - type: two_column
+    title: Two ways to use the same kind of model
+    columns:
+      - heading: Cloud model
+        points:
+          - "ChatGPT, Claude, models via OpenRouter"
+          - "Biggest, smartest models"
+          - "Nothing to install, any device"
+          - "Data leaves your machine"
+          - "Pay per use, needs internet"
+      - heading: Local model
+        points:
+          - "Ollama with open models: Qwen, Llama, Gemma"
+          - "Runs on your own laptop or server"
+          - "Data never leaves the machine"
+          - "Free after download, works offline"
+    notes: "مش منافسة. الشركات الذكية بتستخدم الاثنين. اسأل: مين فيكم عنده بيانات بالشغل ممنوع تطلع برّا الشركة؟ (رواتب، ملفات مرضى، عقود). هون الـ local بيلمع."
+
+  - type: cards
+    title: Four reasons to run a model locally
+    cards:
+      - heading: Privacy
+        text: "Customer data, contracts and salaries stay on your machine. Nothing is sent to a provider."
+      - heading: Cost
+        text: "No per-token bill. Good for thousands of small, repeated tasks."
+      - heading: Offline
+        text: "Works on a plane, at a remote site, or when the internet is down."
+      - heading: Speed and control
+        text: "No network delay or rate limits. You pick the exact model version."
+    notes: "عن السرعة: على لابتوب عادي الموديل المحلي أبطأ بالكتابة من الـ cloud، بس ما في انتظار شبكة ولا rate limits. كون صريح: الموديلات المحلية الصغيرة أضعف من Claude أو GPT بالمهام الصعبة."
+
+  - type: table
+    title: Pick the right place for the job
+    header: [Task, Better choice, Why]
+    rows:
+      - ["Summarise 500 internal HR files", "Local", "Private data, many repeats"]
+      - ["Write a complex legal analysis", "Cloud", "Needs the strongest reasoning"]
+      - ["Classify support emails every hour", "Local", "Simple, repeated, free"]
+      - ["Field engineer with no signal", "Local", "Must work offline"]
+      - ["One-off market research report", "Cloud", "Needs web search and big model"]
+    notes: "نشاط سريع 3 دقائق: اعرض العمود الأول بس، وخلّي الطلاب يصوّتوا Local أو Cloud قبل ما تكشف. بعدين اطلب من 2 يقولوا مهمة من شغلهم ووين بتناسب."
+
+  - type: content
+    title: Model size is counted in parameters
+    lead: "Parameters are the numbers a model learned during training. More parameters usually means smarter, bigger and slower."
+    bullets:
+      - "**B** = billion parameters: qwen3:4b has about 4 billion"
+      - "1B to 4B: fast, fine for simple tasks and short answers"
+      - "7B to 14B: good everyday quality on a strong laptop"
+      - "70B and more: needs a workstation or a server"
+      - "The tag after the colon is the size: **llama3.2:3b**"
+    notes: "التشبيه: الـ parameters زي عدد الصفحات اللي حفظها الموديل. أكبر يعني بيعرف أكثر، بس بياخذ مساحة أكثر وبيفكّر أبطأ. الموديلات الكبيرة بالـ cloud (زي Claude) مئات المليارات أو أكثر."
+
+  - type: stats
+    title: The same family comes in very different sizes
+    stats:
+      - {value: "1.4", label: "GB · qwen3:1.7b"}
+      - {value: "2.5", label: "GB · qwen3:4b"}
+      - {value: "5.2", label: "GB · qwen3:8b"}
+      - {value: "142", label: "GB · qwen3:235b"}
+    source: "Download sizes from the Ollama library page for qwen3, checked 16 Nov 2026"
+    notes: "نفس العائلة (Qwen3)، نفس الشركة، من 1.4 GB لـ 142 GB. اسأل: أي واحد بيدخل على لابتوب 8GB RAM؟ (الأول والثاني). قبل الحصة: تأكد إن الأرقام لسا نفسها على ollama.com/library/qwen3."
+
+  - type: process
+    title: Quantization makes big models fit small machines
+    steps:
+      - {heading: Full precision, text: "Each parameter stored with 16 bits. A 4B model needs about 8 GB."}
+      - {heading: 8-bit (Q8), text: "Rounded to 8 bits. About half the size, almost the same quality."}
+      - {heading: 4-bit (Q4), text: "Rounded to 4 bits. About a quarter of the size. Ollama's usual default."}
+      - {heading: Trade-off, text: "Smaller and faster, with a small loss in accuracy."}
+    notes: "التشبيه: صورة بجودة عالية مقابل JPEG مضغوطة. بتشوف نفس الصورة تقريباً بس الملف أصغر بكثير. الحساب السريع: 4B × 2 bytes = 8 GB بالـ FP16. بالـ Q4 تقريباً نص byte لكل parameter = 2 إلى 2.5 GB. لما تشوف Q4_K_M بـ ollama show، هاي هي."
+
+  - type: table
+    title: How much model can your laptop run?
+    header: [Your RAM, Model size, Try this]
+    rows:
+      - ["4 to 6 GB", "1B to 2B", "qwen3:1.7b · llama3.2:1b"]
+      - ["8 GB", "3B to 4B", "qwen3:4b · llama3.2:3b"]
+      - ["16 GB", "7B to 8B", "qwen3:8b · llama3.1:8b"]
+      - ["32 GB or 12 GB+ VRAM", "12B to 14B", "qwen3:14b"]
+    notes: "هون بتستخدم نتائج الاستبيان: قول كم طالب عندهم 8GB وكم 16GB. القاعدة: الموديل أصغر من نص الـ RAM تقريباً، لأن Windows والمتصفح بياكلوا الباقي. كلها عليها تاغ tools بمكتبة Ollama (تأكد قبل الحصة). الجدول الكامل بملف class03_hardware_guide."
+
+  - type: two_column
+    title: RAM holds the model, a GPU makes it fast
+    columns:
+      - heading: RAM (system memory)
+        points:
+          - "Every laptop has it: 8, 16, 32 GB"
+          - "The whole model must fit in it"
+          - "CPU only: works, but slower"
+          - "Check: Task Manager › Performance › Memory"
+      - heading: VRAM (graphics card memory)
+        points:
+          - "Only with a GPU, e.g. NVIDIA RTX"
+          - "Model in VRAM: often 5 to 10 times faster"
+          - "Too big for VRAM: split with RAM, slower"
+          - "Check: Task Manager › Performance › GPU"
+    notes: "خلّي الطلاب يفتحوا Task Manager هلأ (Ctrl+Shift+Esc) ويشوفوا الـ RAM والـ GPU عندهم. اللي عنده Mac بـ Apple Silicon: الذاكرة مشتركة (unified memory)، فالـ RAM كله بيشتغل كـ VRAM تقريباً. بعد التثبيت، ollama ps بيقولك إذا الموديل على GPU أو CPU."
+
+  - type: process
+    title: Function calling lets a model ask your code for help
+    steps:
+      - {heading: You describe tools, text: "Name, purpose and inputs of each function, sent with the question."}
+      - {heading: Model decides, text: "If a tool is needed, it replies with a tool call instead of text."}
+      - {heading: Your code runs it, text: "You run the real function: database, file, calculator, API."}
+      - {heading: Model answers, text: "You send the result back; the model writes the final answer."}
+    notes: "أهم فكرة بالحصة. التشبيه: موظف جديد ذكي بس ما عنده صلاحية على النظام. بيقولك: لو سمحت شوفلي سعر القهوة بالنظام. إنت بتفتح النظام وبتقرأله الرقم، وهو بيكتب الرد للزبون. الموديل ما بيشغّل إشي بنفسه، إحنا اللي بنشغّل. tool calling و function calling نفس الشي."
+
+  - type: quiz
+    question: "In function calling, who actually runs the function?"
+    options:
+      - "The model runs it inside its own memory"
+      - "Ollama runs it automatically"
+      - "Your code runs it, then sends the result back"
+      - "The internet runs it on a cloud server"
+    answer: C
+    explanation: "The model only asks. Your program decides whether to run it and returns the result."
+    notes: "الجواب C. هاد بيعطينا تحكم وأمان: بنقدر نرفض، نسجّل، أو نطلب موافقة إنسان قبل أي فعل خطير (زي حذف أو دفع). رح نرجعلها بجلسة MCP."
+
+  - type: quote
+    quote: "Break · 10 minutes. Start downloading Ollama now if you have not already."
+    attribution: "Back at 1:10"
+    notes: "1:00 لـ 1:10. خلال البريك: دور على الطلاب وتأكد إن التنزيل شغّال. اللي جهازه أقل من 8GB، حطّه مع زميل."
+
+  # ---------------- 1:10 - 2:00 Ollama hands-on ----------------
+  - type: section
+    number: 3
+    title: Install and run Ollama
+    description: From zero to a model answering on your laptop.
+    notes: "1:10 لـ 2:00. 10 دقائق تثبيت، 15 دقائق أوامر CLI، 15 دقائق REST API، 10 دقائق فحص دعم الـ tools."
+
+  - type: process
+    title: Install Ollama on Windows in four steps
+    steps:
+      - {heading: Download, text: "ollama.com/download › OllamaSetup.exe. Windows 10 22H2 or newer."}
+      - {heading: Install, text: "Run it. No admin rights needed. It starts in the background."}
+      - {heading: Check, text: "Open localhost:11434 in a browser: 'Ollama is running'."}
+      - {heading: Pull a model, text: "In PowerShell: ollama pull qwen3:4b (once, needs internet)."}
+    notes: "اعملها لايف على جهازك. Mac: نفس الشي من ollama.com/download. إذا عندك NVIDIA: درايفر 551.61 أو أحدث. التنزيل ممكن ياخذ 5 إلى 10 دقائق على Wi-Fi القاعة، فإذا الشبكة بطيئة خلّي النص الأول ينزّل qwen3:1.7b."
+
+  - type: table
+    title: Six commands you will use every day
+    header: [Command, What it does]
+    rows:
+      - ["ollama pull qwen3:4b", "Download a model"]
+      - ["ollama run qwen3:4b", "Chat in the terminal (type /bye to exit)"]
+      - ["ollama list", "Models on this machine and their size"]
+      - ["ollama ps", "Models loaded now, and on GPU or CPU"]
+      - ["ollama show qwen3:4b", "Details: size, quantization, capabilities"]
+      - ["ollama rm qwen3:4b", "Delete a model to free disk space"]
+    notes: "اكتب كل أمر لايف. بعد ollama run، اطلب من الطلاب يسألوا الموديل سؤال، وبعدين بالأمر /set verbose بيطلع السرعة (eval rate = tokens/second). قارنوا الأرقام بين الأجهزة. هاي لحظة 'واو' لما يشوفوا الموديل شغّال عندهم."
+
+  - type: activity
+    label: Hands-on
+    title: Your first local model
+    goal: Run a model on your own laptop and measure its speed.
+    steps:
+      - "Install Ollama and pull the model for your RAM (see the table)"
+      - "Run it: **ollama run <model>** and ask a question from your job"
+      - "Type **/set verbose**, ask again, note the eval rate"
+      - "Turn Wi-Fi off and ask again. Still works?"
+      - "Run **ollama ps**: is it on GPU or CPU?"
+    time: 15 minutes
+    format: Individual, pairs if a laptop is weak
+    deliverable: Model name + tokens per second
+    tools: Ollama, PowerShell
+    notes: "اجمع الأرقام على اللوح: اسم الموديل، RAM، tokens/second. هاد بيعمل جدول حقيقي للقاعة. خطوة الـ Wi-Fi مهمة: هي نفسها الواجب، فاللي عملها هون خلص نصّه."
+
+  - type: table
+    title: Ollama is also a REST API on your machine
+    header: [Endpoint, Method, What it returns]
+    rows:
+      - ["/api/chat", "POST", "A reply to a list of messages (and tool calls)"]
+      - ["/api/generate", "POST", "A completion for a single prompt"]
+      - ["/api/tags", "GET", "Models installed on this machine"]
+      - ["/api/show", "POST", "Model details, including capabilities"]
+    notes: "Base URL: http://localhost:11434. افتح /api/tags بالمتصفح لايف: بيطلع JSON بالموديلات. هاد نفس مفهوم الـ endpoint من الجلسة 2، بس العنوان localhost وما في مفتاح."
+
+  - type: content
+    title: A chat request is just JSON, like in Session 2
+    lead: "POST http://localhost:11434/api/chat"
+    bullets:
+      - "**model**: \"qwen3:4b\""
+      - "**messages**: [{role: \"system\", ...}, {role: \"user\", content: \"...\"}]"
+      - "**stream**: false, to get one complete answer"
+      - "**tools**: the list of functions the model may ask for (optional)"
+      - "Answer: **message.content**, or **message.tool_calls**"
+    notes: "شغّل node 1_chat.mjs لايف، وبعدين نفس الطلب بـ PowerShell (Invoke-RestMethod، موجود بالـ README). افتح ملف 1_chat.mjs وورجيهم إنه 20 سطر. قارن مع سيرفر OpenRouter من الجلسة 2: نفس البنية تقريباً."
+
+  - type: cards
+    title: How to tell if a model supports tools
+    cards:
+      - heading: Library tag
+        text: "On ollama.com the model page shows a 'tools' tag. Filter: ollama.com/search?c=tools"
+      - heading: ollama show
+        text: "Lists the model's capabilities. Look for 'tools'."
+      - heading: Our check script
+        text: "node 0_check_setup.mjs reads /api/show and says yes or no."
+      - heading: The error
+        text: "Send tools to a model without support: 'does not support tools'."
+    notes: "اعمل الاثنين لايف: ollama show qwen3:4b، وبعدين node 0_check_setup.mjs. إذا عندك موديل ما بيدعم tools (مثلاً gemma3:1b)، ورجيهم رسالة الخطأ. مهم: دعم الـ tools مش معناه إنه ممتاز فيها، الموديلات الصغيرة بتغلط أكثر."
+
+  - type: quote
+    quote: "Break · 10 minutes. Keep Ollama running and the demo folder open."
+    attribution: "Back at 2:10"
+    notes: "2:00 لـ 2:10. خلال البريك: وزّع مجلد demo (فلاشة أو رابط)، وتأكد إن Node مثبّت عند الطلاب: node -v."
+
+  # ---------------- 2:10 - 3:00 Demo ----------------
+  - type: section
+    number: 4
+    title: "Live demo: local tool calling"
+    description: A coffee shop assistant that looks up real prices and stock.
+    notes: "2:10 لـ 3:00. اتبع ملف class03_demo_script خطوة بخطوة. 25 دقيقة ديمو، 15 دقيقة الطلاب يجرّبوا، 10 دقائق quiz وواجب وختام."
+
+  - type: content
+    title: "The scenario: a coffee shop with three branches"
+    lead: "A customer asks about price and stock. The model must not guess: it has to ask our system."
+    bullets:
+      - "**products.json**: five products, prices in JOD, stock in Amman, Irbid, Aqaba"
+      - "Tool 1: **get_product_price**(product)"
+      - "Tool 2: **check_stock**(product, branch)"
+      - "Everything runs offline, on this laptop"
+    notes: "افتح products.json على الشاشة. بالحياة الحقيقية هاد ممكن يكون ERP أو Excel أو قاعدة بيانات. اسأل أول: لو سألنا الموديل بدون tools عن سعر القهوة، شو رح يصير؟ (رح يألّف رقم). جرّبها لايف بـ 1_chat.mjs."
+
+  - type: two_column
+    title: What we send, and what comes back
+    columns:
+      - heading: We send a tool definition
+        points:
+          - "name: get_product_price"
+          - "description: price in JOD of a product"
+          - "parameters: product (string, required)"
+          - "Plus the question from the customer"
+      - heading: The model returns a tool call
+        points:
+          - "content: empty"
+          - "tool_calls › function › name: get_product_price"
+          - "arguments: {product: \"cardamom coffee 250g\"}"
+          - "Nothing has run yet"
+    notes: "شغّل node 2_tool_call.mjs لايف. وقف عند الـ JSON الخام وخلّيهم يقرأوه معك سطر سطر. النقطة: الموديل فهم السؤال، اختار الأداة الصح، وطلّع اسم المنتج من الجملة. بس ما شغّل إشي."
+
+  - type: process
+    title: The full loop in 3_agent.mjs
+    steps:
+      - {heading: Ask, text: "Question + tool definitions go to /api/chat."}
+      - {heading: Tool call, text: "The model replies with one or more tool calls."}
+      - {heading: Run locally, text: "Our code runs the function and reads products.json."}
+      - {heading: Send back, text: "The result goes back as a message with role 'tool'."}
+      - {heading: Answer, text: "The model writes the final reply with the real numbers."}
+    notes: "شغّل node 3_agent.mjs لايف. الجواب لازم: 3.75 دينار، وصفر بإربد. بعدين جرّب 'Do you sell green tea?' (الأداة بترجع error) و'What is the capital of Jordan?' (ما في tool call أصلاً). افتح 3_agent.mjs وورجيهم اللوب: 30 سطر. Python نفس الشي بـ python/agent.py."
+
+  - type: activity
+    label: Hands-on
+    title: Run the tool-calling demo yourself
+    goal: See a local model choose a tool, then answer with real data.
+    steps:
+      - "Open PowerShell in the **demo** folder and run **node 0_check_setup.mjs**"
+      - "Set your model: **$env:OLLAMA_MODEL = \"qwen3:4b\"**"
+      - "Run **node 3_agent.mjs** with your own question"
+      - "Change a price in **products.json** and ask again"
+      - "Bonus: add a branch (Zarqa) to the tool and the data"
+    time: 15 minutes
+    format: Pairs
+    deliverable: One question, the tool call, the final answer
+    tools: Ollama, Node 18+, the demo folder
+    notes: "دور على الأزواج. المشاكل الشائعة: Node مش مثبّت، اسم الموديل غلط، الموديل صغير وما بيطلب tool. الحلول بالـ README. خطوة تغيير السعر هي اللي بتقنعهم إن الرقم جاي من البيانات مش من الموديل."
+
+  - type: cards
+    title: What can go wrong, and how to guard against it
+    cards:
+      - heading: Skips the tool
+        text: "Small models sometimes answer from memory. Clear tool descriptions and a firm system prompt help."
+      - heading: Wrong arguments
+        text: "A misspelled product or branch. Validate inputs in your code."
+      - heading: Endless loop
+        text: "The model keeps calling tools. Set a maximum number of rounds."
+      - heading: Risky actions
+        text: "Never let a tool delete or pay without a human saying yes."
+    notes: "كل وحدة من هدول موجودة بالكود: الـ system prompt بيقول 'Never invent prices'، الـ enum للفروع، MAX_ROUNDS = 5. الأخيرة بتمهّد للجلسة 4 و 6 (n8n و MCP)."
+
+  - type: quiz
+    question: "The model answered '4 JOD' but never called get_product_price. What is the best fix?"
+    options:
+      - "Trust it, the model is usually right"
+      - "Use a stronger tool-capable model and tell it never to invent prices"
+      - "Turn off the internet"
+      - "Remove the tools from the request"
+    answer: B
+    explanation: "A bigger model plus a clear system prompt and tool description makes tool use reliable."
+    notes: "الجواب B. وأضف: بالأنظمة الحقيقية بنفحص بالكود إنه في tool call قبل ما نعرض أي رقم للزبون."
+
+  - type: activity
+    label: Homework
+    title: Your model, offline
+    goal: Prove to yourself that AI can run with no internet.
+    steps:
+      - "Pull the model that fits your RAM"
+      - "Turn off Wi-Fi completely"
+      - "Ask it one real question from your work"
+      - "Screenshot the answer and the tokens per second"
+      - "Write one line: would local or cloud fit this task better?"
+    time: 20 minutes at home
+    format: Individual
+    deliverable: Screenshot + one line, shared in the group
+    tools: Ollama
+    notes: "ورقة الواجب بالتفصيل: class03_homework. اللي جهازه ما بيقدر: يعمله على جهاز زميل أو جهاز البيت، أو يكتب ليش ما زبط (هاد كمان تعلّم)."
+
+  - type: takeaways
+    items:
+      - "Local models trade some intelligence for **privacy, zero cost and offline use**"
+      - "Pick the model by RAM: **8 GB fits 3B to 4B, 16 GB fits 7B to 8B**"
+      - "Ollama gives you a **REST API on localhost:11434**, no key needed"
+      - "With tool calling the model **asks**, your code **acts**"
+    notes: "2:55. ارجع لسلايد الأهداف واسأل برفع الإيد. الجلسة الجاية: n8n والأتمتة. قلّهم يخلّوا Ollama مثبّت لأنه ممكن نربطه بـ n8n."
+
+  - type: closing
+    title: Thank you
+    subtitle: "Next session: automation with n8n"
+    contact: "[Trainer email] · [WhatsApp group]"

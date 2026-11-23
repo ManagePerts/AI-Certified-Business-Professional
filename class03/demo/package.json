@@ -1,0 +1,15 @@
+{
+  "name": "class03-ollama-tools-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Session 3 demo: local model + tool calling with Ollama (no dependencies)",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "check": "node 0_check_setup.mjs",
+    "chat": "node 1_chat.mjs",
+    "toolcall": "node 2_tool_call.mjs",
+    "agent": "node 3_agent.mjs",
+    "mock": "node mock/mock_ollama.mjs"
+  }
+}

@@ -1,0 +1,7 @@
+[
+  { "name": "Cardamom coffee 250g", "keywords": ["cardamom", "arabic coffee", "قهوة"], "price_jod": 3.75, "stock": { "Amman": 42, "Irbid": 0, "Aqaba": 7 } },
+  { "name": "Turkish coffee 500g", "keywords": ["turkish"], "price_jod": 6.5, "stock": { "Amman": 18, "Irbid": 11, "Aqaba": 3 } },
+  { "name": "Espresso beans 1kg", "keywords": ["espresso", "beans"], "price_jod": 14.0, "stock": { "Amman": 9, "Irbid": 4, "Aqaba": 0 } },
+  { "name": "Moka pot", "keywords": ["moka", "pot"], "price_jod": 22.5, "stock": { "Amman": 5, "Irbid": 2, "Aqaba": 1 } },
+  { "name": "Dates box 1kg", "keywords": ["dates", "تمر"], "price_jod": 8.25, "stock": { "Amman": 30, "Irbid": 25, "Aqaba": 12 } }
+]

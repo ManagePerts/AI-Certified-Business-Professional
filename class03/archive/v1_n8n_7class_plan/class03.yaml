@@ -1,0 +1,308 @@
+# Class 03 outline: Workflow automation with AI (Wed 25 Nov 2026, 6:00-9:00 PM)
+# Build: python /mnt/project-files/slide-design-system/build_deck.py class03.yaml -o class03.pptx
+meta:
+  course: AI Certified Business Professional
+  footer: "AI Certified Business Professional  ·  Class 03"
+
+slides:
+  - type: cover
+    title: "AI Certified\nBusiness\nProfessional"
+    subtitle: "Class 03 · Workflow automation with AI"
+    date: "Wednesday 25 November 2026 · 6:00 to 9:00 PM"
+    notes: "6:00. Ask learners to sign in to n8n Cloud and Google while people settle. Help anyone without an account now, not during the activity."
+
+  - type: quote
+    quote: "How many minutes did your prompts save you this week?"
+    attribution: "Warm-up · 10 minutes"
+    notes: "6:00 to 6:10. Collect 3 numbers and start a running 'time saved' tally on the board for the whole course. Ask 2 learners to read out how their capstone task flows today (the homework). Keep one on the board for Module 2."
+
+  - type: agenda
+    items:
+      - What workflow automation is
+      - Map a process and find the AI step
+      - "Live demo: an AI workflow in n8n, node by node"
+      - Build your own automation
+      - Choose a tool and make it reliable
+      - Test, show-and-tell, quiz and homework
+    notes: "6:10. Recap Class 02: a good prompt is the asset; an API is how software sends it. Today a tool sends those requests for us. Breaks at 7:00 and 8:10."
+
+  - type: objectives
+    items:
+      - "Explain **triggers, actions and data mapping** in plain language"
+      - "Map a work process and pick the **step where AI helps**"
+      - "Build a **3-node n8n workflow** with an AI step, no code"
+      - "Apply **testing, filters and human approval** to keep it safe"
+
+  - type: section
+    number: 1
+    title: What workflow automation is
+    description: Your apps doing routine steps for you.
+    notes: "6:15. Module 1 runs 20 minutes."
+
+  - type: process
+    title: Every automation has the same three parts
+    steps:
+      - {heading: Trigger, text: "The event that starts it: a form, an email, a new row, every Monday."}
+      - {heading: Actions, text: "The steps that follow: add a row, send a message, call AI."}
+      - {heading: Data mapping, text: "Fields from one step reused in the next, like the customer's name."}
+    notes: "Logic you can add: filters (only continue if...), paths (if urgent do this, else that), delays, loops. Behind the scenes every step is an API request like in Class 02, but the tool handles the addresses and keys once you sign in."
+
+  - type: table
+    title: The words n8n uses
+    header: [n8n word, What it means, Example]
+    rows:
+      - [Workflow, "The whole automation on one canvas", "Customer feedback triage"]
+      - [Node, "One box, one step", "Google Sheets: append row"]
+      - [Trigger, "The first node, what starts it", "On form submission"]
+      - [Credential, "A saved sign-in or API key", "Gmail account, AI provider key"]
+      - [Expression, "Data pulled from an earlier node", "{{ $json.Message }}"]
+      - [Execution, "One run you can open and inspect", "Run #42, all green"]
+    notes: "Credentials are where the API keys from Class 02 live: saved once, never pasted into prompts. Expressions are the 'data mapping' from the previous slide; in n8n you can also just drag a field from the input panel."
+
+  - type: cards
+    title: Automations you could run tomorrow
+    cards:
+      - heading: New lead
+        text: "Website form goes into the CRM and pings the sales team."
+      - heading: Invoices
+        text: "Email attachments saved to a folder and logged in a sheet."
+      - heading: Weekly report
+        text: "Numbers collected and emailed every Monday at 9:00."
+      - heading: Meeting notes
+        text: "Transcript summarised and sent to attendees."
+    notes: "Ask: which of these do you do by hand today? Without AI, automation follows fixed rules. With an AI step it can handle messy text: read, sort, summarise and draft."
+
+  - type: section
+    number: 2
+    title: Map a process, find the AI step
+    description: Draw it before you build it.
+    notes: "6:35. Module 2 runs 25 minutes, including a 5-minute mini exercise."
+
+  - type: content
+    title: Five jobs AI does well inside a workflow
+    lead: Messy text in, clean and usable output out.
+    bullets:
+      - "**Classify:** complaint, question or order; urgent or not"
+      - "**Extract:** name, order number, amount, date"
+      - "**Summarise:** an email thread, a report, a transcript"
+      - "**Draft:** a reply, a post, a description"
+      - "**Translate or rewrite:** another language or tone"
+    notes: "Map the learner's process from the warm-up live: what starts it, each step, who, which app, where the result goes. Then ask which of the five jobs fits each step. The AI step is just a Class 02 prompt with placeholders filled by the trigger's data. Ask for fixed labels or JSON so the next step can use the answer."
+
+  - type: two_column
+    title: Automate it, or keep a human in charge
+    columns:
+      - heading: Good to automate
+        points: [Happens often, Follows a pattern, Input is digital, Mistakes are cheap to catch]
+      - heading: Keep a human in charge
+        points: [Legal or money decisions, Decisions about people, Messages to key clients, Anything red in the traffic-light rule]
+    notes: "Three or four yeses on the left: automate it. Human-in-the-loop patterns: AI writes into a draft or a sheet instead of sending; urgent cases go to a person; a weekly spot-check of AI outputs. Mini exercise (5 min): each learner circles the one step in their own process where AI would help most."
+
+  - type: cards
+    title: "Why n8n for AI workflows"
+    cards:
+      - heading: Built-in AI nodes
+        text: "Extract, classify, summarise, draft, and AI agents that use tools."
+      - heading: See every step
+        text: "A visual canvas; open any node to see the data going in and out."
+      - heading: Cloud or your own server
+        text: "n8n Cloud to start fast, or self-host to keep data in house."
+    notes: "Two ways to run n8n: n8n Cloud (browser sign-up, free trial, then monthly plan; what we use today) or self-hosted community edition with Docker (free, more technical, full control of data). Check the current trial length before class."
+
+  - type: process
+    title: "Demo: customer feedback triage in n8n"
+    steps:
+      - {heading: Form, text: "A customer sends name, email and message."}
+      - {heading: AI reads, text: "Extracts category, urgency, sentiment, order number."}
+      - {heading: AI drafts, text: "Writes a short, specific reply."}
+      - {heading: Log, text: "Adds a row to the Feedback log sheet."}
+      - {heading: Approve, text: "Urgent cases go to a manager before sending."}
+    notes: "7:10. The big picture, 2 minutes. Show the whole canvas and trace the path with the cursor: 8 nodes, 2 of them AI. Point out the small chat model sub-node under each AI node: that is where the API key from Class 02 is used, stored as a credential."
+
+  - type: image_text
+    title: "Step 1: the form that starts it all"
+    lead: "Node: On form submission (n8n Form Trigger)"
+    points:
+      - "**Fields:** Name, Email, Message, all required"
+      - "**Test URL** to try it, **production URL** once live"
+      - "**Output panel:** the data as a table or JSON"
+      - "Every later node can reuse these fields"
+    image: null
+    image_label: "Screenshot: Form Trigger node and its output"
+    notes: "3 minutes. Open the test URL, submit one message yourself, then open the node's output panel and switch between Table and JSON views. Replace the placeholder with your own screenshot."
+
+  - type: image_text
+    title: "Step 2: AI turns messy text into clean fields"
+    lead: "Node: Information Extractor + a chat model"
+    points:
+      - "**category:** Complaint, Question, Praise or Order"
+      - "**urgency:** High or Low"
+      - "**sentiment:** Positive, Neutral or Negative"
+      - "**order_number:** if mentioned, else empty"
+      - "Text to read: **{{ $json.Message }}**"
+    image: null
+    image_label: "Screenshot: Information Extractor output"
+    notes: "6 minutes. Rebuild this node live. Urgency rule to type into the description: High = angry, money at risk, or a deadline within 48 hours. Click Test step and show the four clean fields. Link back to Class 02: asking for fixed labels, now done by a node."
+
+  - type: image_text
+    title: "Step 3: AI drafts the reply"
+    lead: "Node: Basic LLM Chain"
+    points:
+      - "**Prompt:** reply under 80 words, polite, specific"
+      - "Uses the customer's **name**, **message** and **category**"
+      - "Pulls data from earlier nodes by name"
+      - "Signed: Customer Care Team"
+    image: null
+    image_label: "Screenshot: Basic LLM Chain with the draft"
+    notes: "3 minutes. Expressions used: {{ $('On form submission').item.json.Name }}, {{ $('On form submission').item.json.Message }} and {{ $json.output.category }}. Show that you can also drag fields from the input panel instead of typing."
+
+  - type: image_text
+    title: "Step 4: every case is logged"
+    lead: "Node: Google Sheets, Append row"
+    points:
+      - "Sheet: **Feedback log**"
+      - "Date, name, email, message"
+      - "Category, urgency, sentiment, order number"
+      - "The AI draft, ready to reuse"
+    image: null
+    image_label: "Screenshot: the Feedback log sheet"
+    notes: "2 minutes. Map each column by dragging fields from the input panel. Test, then switch to the sheet and show the new row. Message: the log is your audit trail."
+
+  - type: image_text
+    title: "Step 5: urgent cases wait for a human"
+    lead: "Nodes: If, Gmail send and wait, If, Gmail send"
+    points:
+      - "**If** urgency is High, else the case is only logged"
+      - "Manager gets the message and the AI draft"
+      - "**Approve** or **Decline** buttons in the email"
+      - "Approved: the reply goes to the customer"
+    image: null
+    image_label: "Screenshot: approval email and If branches"
+    notes: "4 minutes. Rebuild the first If node live: condition {{ $('Information Extractor').item.json.output.urgency }} equals High. Gmail operation: Send message and wait for response, with approval buttons. Say: AI drafts, a person decides."
+
+  - type: activity
+    label: "Live demo · Go live"
+    title: Your turn to be the customer
+    goal: Watch the workflow handle real messages from the room.
+    steps:
+      - "Trainer saves and **activates** the workflow"
+      - "Scan the QR code and open the form"
+      - "Half the room: praise. Half: an angry complaint with an order number"
+      - "Watch the sheet fill and the manager approve"
+      - "Open **Executions** to see every run, step by step"
+    time: 4 minutes
+    format: Whole room on phones
+    deliverable: Live rows, one approved reply
+    tools: "n8n, Google Sheets, Gmail"
+    notes: "Put the QR code for the production form URL in the empty space or on a hidden slide. Approve one urgent email on your phone in front of the room. Close: eight nodes, two AI steps, one human check, no code. Backup: screen recording and pinned test data. Full script in the Class 03 plan doc."
+
+  - type: content
+    title: "Bonus: from workflow to AI agent"
+    lead: "Swap the draft node for an AI Agent with a tool."
+    bullets:
+      - "**AI Agent node:** decides its own next step"
+      - "**Tool:** a Google Sheets lookup of order status"
+      - "Order number found: the agent checks status before drafting"
+      - "**Next class:** connecting AI to your tools with MCP"
+    notes: "Show only, 1 minute, if time allows. The difference: a workflow follows the path you drew; an agent chooses which tools to use. This is the bridge to Class 04."
+
+  - type: activity
+    label: Activity 1
+    title: Map it, then build it
+    goal: One working automation for part of your capstone task.
+    steps:
+      - "Map your process: trigger, steps, apps, result"
+      - Circle the step AI should do
+      - "Build: trigger, AI node with your Class 02 template, one action"
+      - Click Test workflow and check each node's output
+      - "Can't connect your work apps? Duplicate the demo and adapt it"
+    time: 35 minutes
+    format: Individual, hands-on
+    deliverable: Screenshot of a green execution
+    tools: "n8n Cloud (free trial)"
+    notes: "7:35 to 8:10. Timing: 10 min map, 20 min build, 5 min test. Expect sign-in and permission problems early; pair stuck learners with someone already building. Learners with red or amber data use test data today. Celebrate the first working automation out loud."
+
+  - type: section
+    number: 3
+    title: Choose a tool, make it reliable
+    description: The right platform, tested and safe.
+    notes: "8:20, after the second break. Module 3 runs 10 minutes."
+
+  - type: table
+    title: n8n and the other tools you will hear about
+    header: [Tool, Best for, Notes]
+    rows:
+      - [n8n, "AI-heavy workflows, teams wanting control", "Built-in AI nodes; cloud or self-hosted"]
+      - [Zapier, "Beginners, widest range of apps", "Easiest start; fewer AI building blocks"]
+      - [Make, "Visual, multi-branch workflows", "Drag-and-drop canvas; strong data routing"]
+      - [Power Automate, "Companies on Microsoft 365", "Works with Outlook, Teams, Excel"]
+    notes: "The skills transfer: trigger, actions, mapping and AI steps work the same way in every tool. Check current plan limits before class. Free and paid plans count runs or steps per month; an automation that fires on every email can use them up quickly."
+
+  - type: cards
+    title: Three habits of reliable automations
+    cards:
+      - heading: Test the odd cases
+        text: "Empty fields, very long text, another language, an angry customer."
+      - heading: Guard the gate
+        text: "Filters for bad input, error alerts on, least access needed."
+      - heading: Keep a log
+        text: "One sheet row per run, a clear name and an owner."
+    notes: "Safety: apply the traffic-light rule before sending any data to an AI step. Cost: add filters so it only runs when needed."
+
+  - type: activity
+    label: Activity 2
+    title: Test it, break it, fix it
+    goal: Make your automation survive real-world input.
+    steps:
+      - Swap laptops with a partner
+      - "Partner sends 3 tricky inputs: empty, long or angry, another language"
+      - Note what failed or looked wrong
+      - "Fix one thing: a filter, a tighter prompt, or a draft for approval"
+    time: 12 minutes
+    format: Pairs
+    deliverable: One fix and one sentence on what changed
+    tools: n8n
+    notes: "8:30 to 8:42. Then 8:42 to 8:50: show-and-tell, 2 to 3 learners demo their automation on the projector, 2 minutes each."
+
+  - type: quiz
+    question: What starts an n8n workflow?
+    options: [An action node, A trigger node, A credential, An expression]
+    answer: B
+    explanation: The trigger is the event that starts the workflow.
+    notes: "8:50. Five quick questions, about one minute each."
+
+  - type: quiz
+    question: Which job is a good fit for the AI step?
+    options: [Adding two numbers, Copying a file, Sorting messy customer emails by topic, Sending at 9:00 every Monday]
+    answer: C
+    explanation: AI adds value where text is messy; fixed rules handle the rest.
+
+  - type: quiz
+    question: Why use the Information Extractor instead of a free-text answer?
+    options: [It is cheaper, The next node gets clean fields it can use, It hides the data, It needs no API key]
+    answer: B
+    explanation: Clean fields can be mapped straight into the next node.
+
+  - type: quiz
+    question: AI drafts replies to complaints. What is the safest setup?
+    options: [Send them automatically, Send to a manager to approve first, Turn off logging, Skip testing]
+    answer: B
+    explanation: AI drafts, a person decides and sends.
+
+  - type: quiz
+    question: In n8n, where do you store an API key?
+    options: [In the prompt, In a credential, In the Google Sheet, In the form]
+    answer: B
+    explanation: Credentials keep keys out of prompts and shared workflows.
+
+  - type: takeaways
+    items:
+      - "Trigger, actions and data mapping: every automation has them"
+      - "Map the process first, then put AI where text is messy"
+      - "AI drafts, a person approves anything important"
+      - "Test odd cases, add filters, keep a log"
+    notes: "8:55. Homework before Sat 28 Nov: run the automation on real work if the data colour allows, count runs and minutes saved; check 5 AI outputs by hand; list 3 apps or data sources you wish AI could read directly (calendar, shared drive, CRM). Class 04 connects them."
+
+  - type: closing
+    title: THANK YOU
+    subtitle: "Questions · Next class: Saturday 28 November, MCP and connectors"
