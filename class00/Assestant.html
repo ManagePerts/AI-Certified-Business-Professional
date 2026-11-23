@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المساعد العربي للمحاضرة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm presenter's cue card, readable from a metre away
+   IDEA: the side screen behaves like a speaker's cue card that turns with each slide
+   PICTURE: the big orange hex with the slide number, beside the slide's English title as students see it
+   COLOUR and TYPE: Manageperts white, ink #232323, orange #F5A019 accent, orange tint panels; Naskh for words, Plex Sans Arabic for labels
+   LAYOUT: header with progress, one cue card, slide strip at the bottom, prev/next on both sides */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#161616);--ink:light-dark(#232323,#f2f2f2);--soft:light-dark(#5f5f5f,#b9b9b9);
+  --or:#F5A019;--orl:#FFC36D;--tint:light-dark(#FDF1DC,#33280f);--surf:light-dark(#F4F4F4,#222222);--line:light-dark(#e3e3e3,#333)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.75 "Noto Naskh Arabic","Times New Roman",serif;overflow-x:clip}
+.lab{font-family:"IBM Plex Sans Arabic",Arial,sans-serif;font-weight:700}
+header{display:flex;align-items:center;gap:16px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font:700 18px/1.3 "IBM Plex Sans Arabic",Arial,sans-serif;margin:0;flex:1}
+.sec{font:700 15px "IBM Plex Sans Arabic",Arial,sans-serif;color:var(--soft)}
+.time{font:700 16px "IBM Plex Sans Arabic",Arial,sans-serif;background:var(--tint);padding:4px 14px;border-radius:999px;white-space:nowrap}
+.bar{height:6px;background:var(--surf)}.bar i{display:block;height:100%;background:var(--or);transition:width .3s}
+main{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;gap:12px;align-items:start;padding:24px max(3vw,12px) 12px;max-width:1500px;margin:0 auto}
+.nav{position:sticky;top:30vh;height:44vh;border:0;border-radius:24px;background:var(--surf);color:var(--ink);font-size:40px;cursor:pointer}
+.nav:hover{background:var(--tint)}.nav:focus-visible,.chip:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.nav:disabled{opacity:.3;cursor:default}
+.top{display:flex;gap:24px;align-items:center;margin-bottom:22px}
+.hex{flex:none;width:104px;height:120px}
+.hex text{font:700 40px Arial,sans-serif;fill:#232323}
+.en{font:700 15px Arial,sans-serif;color:var(--soft);margin:0 0 6px;direction:ltr;text-align:right}
+.ar{font-size:clamp(28px,3.4vw,44px);line-height:1.2;font-weight:700;margin:0;text-wrap:balance}
+.idea{font-size:clamp(22px,2.2vw,28px);line-height:1.7;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
+.card{background:var(--surf);border-radius:24px;padding:22px 26px}
+.card.t{background:var(--tint)}
+.card h3{font:700 16px "IBM Plex Sans Arabic",Arial,sans-serif;color:var(--or);margin:0 0 8px}
+.card ul{margin:0;padding-inline-start:22px}.card li{margin:0 0 10px}
+.card p{margin:0}
+.tip{margin-top:20px;border-inline-start:6px solid var(--or);padding:6px 18px;color:var(--soft);font-size:18px}
+.strip{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:18px max(3vw,12px) 28px}
+.chip{width:46px;height:44px;border:0;border-radius:10px;background:var(--surf);color:var(--ink);font:700 15px Arial,sans-serif;cursor:pointer}
+.chip.s{background:var(--orl);color:#232323}.chip.on{background:var(--or);color:#232323}
+.keys{font:500 13px "IBM Plex Sans Arabic",Arial,sans-serif;color:var(--soft);text-align:center;margin:0 0 20px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}main{grid-template-columns:minmax(0,1fr)}.nav{display:none}.hex{width:72px;height:84px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>المساعد العربي · الذكاء الاصطناعي في حياتك</h1>
+  <span class="sec" id="sec"></span>
+  <span class="time" id="time"></span>
+</header>
+<div class="bar"><i id="prog"></i></div>
+<main>
+  <button class="nav" id="prev" aria-label="الشريحة السابقة">→</button>
+  <article id="card" aria-live="polite"></article>
+  <button class="nav" id="next" aria-label="الشريحة التالية">←</button>
+</main>
+<p class="keys">الأسهم ← → أو المسافة للتنقل · اضغط رقم الشريحة للقفز لها</p>
+<nav class="strip" id="strip" aria-label="الشرائح"></nav>
+<script>
+{
+const S=[
+{en:"AI in your life: build your website in one session",ar:"شريحة الغلاف",sec:"البداية",t:"قبل البدء",idea:"رحّب بالحضور وهم بيدخلوا. الكاميرا مفتوحة. ابدأ النشاط الأول أول ما يوصل أول كم شخص، والمتأخرين بيلحقوا بالشات.",say:["أهلاً وسهلاً، خلال 3 ساعات كل واحد فيكم رح يطلع وموقعه الشخصي منشور على الإنترنت","اتأكدوا إنه الصوت واضح، واكتبوا بالشات من وين عم تحضروا"],act:"اطلب من الحضور يكتبوا بالشات أسماءهم ومن وين عم يحضروا.",tip:"تأكد إنه التسجيل شغّال، وإنه المساعد (Co-host) جاهز بالروابط."},
+{en:"Today's plan",ar:"خطة اليوم",sec:"البداية",t:"دقيقة",idea:"وضّح شكل الثلاث ساعات بسرعة: ساعة نفهم فيها الذكاء الاصطناعي، ساعة نبني فيها الموقع، وساعة ننشره ونحكي عن الكورس.",say:["بعد كل ساعة في بريك 10 دقائق","الساعة الثانية كلها عملي، رح تشتغلوا بإيديكم"],act:"",tip:"لا تطوّل هون، الهدف إنهم يعرفوا إنه في إشي عملي جاي."},
+{en:"What's the most boring task you did this week?",ar:"Ice break: أكثر مهمة مملة",sec:"الساعة الأولى",t:"0–5 د",idea:"بدل التعريف التقليدي، اسألهم سؤال واحد: شو أكثر إشي ممل عملتوه هالأسبوع؟ بالشغل، بالجامعة، بالبيت.",say:["قبل ما أعرفكم على حالي، بدي أعرف إنتو مين","اكتبوا جوابكم بالشات هسا، والمتأخر لما يدخل يكتب كمان"],act:"اقرأ الإجابات بصوت عالي بالاسم: «أحمد بيقول تفريغ الفواتير… سارة بتقول كتابة التقارير».",tip:"سماع الأسماء بيشجع الباقي يكتبوا. احفظ 2–3 أجوبة لترجعلها بالآخر."},
+{en:"Watch AI make sense of a messy work file",ar:"الـ Wow الأول: ملف من شغلي",sec:"الساعة الأولى",t:"5–12 د",idea:"افتح ملف حقيقي من شغلك صعب القراءة، وخلّي الذكاء الاصطناعي يشرحه ويطلّع أهم النتائج ويرتبه بجدول ورسم بياني ونسخة مرتبة.",say:["هاد ملف من شغلي، وبصراحة حتى أنا بتعب وأنا بقرأه","لو بدي أعمله بإيدي بياخد مني [الوقت]. شغلوا العداد","[الوقت] صارت دقيقة، وصرت أفهم شغلي أحسن، مش بس أسرع"],act:"اسألهم بالشات: «شو الملف اللي بتحبوا تعملوا فيه هيك؟»",tip:"شيل البيانات الحساسة من الملف قبل المحاضرة. جهّز محادثة جاهزة كخطة بديلة."},
+{en:"Get to know me through my website",ar:"عني: من البورتفوليو تبعي",sec:"الساعة الأولى",t:"12–15 د",idea:"ما تعرّف عن حالك بسلايد. حط رابط موقعك بالشات وخلّيهم يكتشفوا مين أنت لحالهم خلال دقيقة.",say:["افتحوا الرابط بالشات واعرفوا مين أنا، معكم دقيقة","شفتوا؟ بدون ما أحكي ولا كلمة عرفتوا إني هندسة كهرباء، ومهندس تصميم، وبرمجة، وأستاذ، وهسا بـ 42 عمّان"],act:"«اكتبوا بالشات: شو أول إشي لفت نظركم؟» واقرأ 2–3 إجابات.",tip:""},
+{en:"Your website is your new business card",ar:"موقعك هو كرت تعريفك الجديد",sec:"الساعة الأولى",t:"15–17 د",idea:"هاد العصر: ما حدا بيقرأ ورق. لما حدا يسمع اسمك أول إشي بيعمله إنه بدوّر عليك أونلاين.",say:["إذا ما لاقى إشي، أنت مش موجود بالنسبة إله","هاد الموقع بنيته بالذكاء الاصطناعي، وهاد اللي رح نبنيه اليوم","كل واحد فيكم رح يطلع من هالمحاضرة وعنده موقع زيه، منشور وبرابط حقيقي"],act:"",tip:"هاي الجملة هي الوعد الأساسي للمحاضرة، احكيها بثقة."},
+{en:"01 · Why AI, and why now",ar:"القسم الأول: ليش الذكاء الاصطناعي، وليش هسا؟",sec:"الساعة الأولى",t:"انتقال",idea:"قبل ما نبني، خلّينا نفهم شو هاد الذكاء الاصطناعي أصلاً ومن وين إجا.",say:["75 سنة من الأفكار، و3 أشياء خلّته ينفجر هسا"],act:"",tip:""},
+{en:"AI is 75 years old. It only just reached everyone",ar:"تاريخ الذكاء الاصطناعي",sec:"الساعة الأولى",t:"17–21 د",idea:"الذكاء الاصطناعي مش جديد، عمره أكثر من 70 سنة. الجديد إنه من 2022 صار بإيد كل الناس، مش بس بالمختبرات.",say:["1950 تورنغ سأل: هل الآلة بتقدر تفكر؟","1997 الكمبيوتر غلب بطل العالم بالشطرنج، بس بالحساب مش بالفهم","2012 صار يتعلم من الأمثلة، و2022 نزل ChatGPT للناس","الفرق بين شخص وشخص بالشغل صار: مين بيعرف يستخدمه صح"],act:"",tip:"لا تطوّل بالتواريخ، 4 دقائق كحد أقصى."},
+{en:"Three things came together to make AI explode now",ar:"ليش هسا؟ 3 أسباب",sec:"الساعة الأولى",t:"21–22 د",idea:"اجتمعوا 3 أشياء مع بعض: بيانات ضخمة من الإنترنت، أجهزة قوية ورخيصة، وطريقة جديدة بتتعلم فيها الآلة بدل ما نبرمجها.",say:["البيانات: الإنترنت عمل جبل من النصوص والصور","الأجهزة: صارت قوية ورخيصة كفاية","الطريقة: الآلة بتتعلم من الأمثلة بدل القواعد المكتوبة"],act:"",tip:""},
+{en:"Programming follows rules. AI learns from examples",ar:"الفرق بين البرمجة والذكاء الاصطناعي: روبوت الشاي والسكر",sec:"الساعة الأولى",t:"22–32 د",idea:"احكيها كقصة: بعتت روبوت للدكانة يشتري شاي وسكر، والدكانة فيها شاي بس ما فيها سكر.",say:["الروبوت المبرمج بيمشي على خطوات ثابتة: ادخل، خذ شاي، خذ سكر، ادفع، ارجع","خطوة «خذ سكر» فشلت وما في قاعدة لهالحالة، فبيوقف أو بيعطي خطأ أو بيرجع بالشاي بس","روبوت الذكاء الاصطناعي تعلّم من أمثلة كثيرة شو الناس بدها، وفاهم إنه الهدف شاي حلو","فبيجيب سكر بني أو محلّي، أو بيجرب الدكانة اللي جنبها، أو بيتصل فيك: «ما في سكر، بجيبلك عسل؟»","البرمجة بدها قاعدة لكل حالة، والذكاء الاصطناعي بيتعلم النمط وبيتصرف بحالات ما حدا كتبلها قاعدة"],act:"اسأل بالشات: «لو ما في سكر، شو بدك الروبوت يعمل؟»",tip:"مش لازم تكون مبرمج عشان تستفيد، لازم تعرف تحكي معه وتعطيه سياق."},
+{en:"Live demo: from LinkedIn profile to live website",ar:"ديمو لايف: موقع بـ 5 دقائق",sec:"الساعة الأولى",t:"32–38 د",idea:"خذ بروفايل LinkedIn للمتطوع وابنيله موقع منشور على الإنترنت خلال 5 دقائق، بدون ولا سطر كود بإيدك.",say:["شغلوا العداد: 5 دقائق","افتحوا الرابط من موبايلاتكم، هاد موقع حقيقي أي حدا بالعالم بيقدر يشوفه","وزي ما وعدتكم: قبل ما نطلع اليوم كل واحد فيكم رح يكون عنده موقع زي هاد"],act:"«اكتبوا بالشات: لو عندك موقع زي هاد، لمين رح تبعته؟»",tip:"جهّز بورتفوليو المتطوع قبلها، ومعك فيديو مسجّل كخطة بديلة."},
+{en:"02 · Speak the language of AI",ar:"القسم الثاني: لغة الذكاء الاصطناعي",sec:"الساعة الأولى",t:"38 د",idea:"أكيد سمعتوا كلمات زي LLM وAgent وTokens وحسيتوا إنها لغة مبرمجين. بالعشر دقائق الجاية رح تفهموها كلها.",say:["لما حدا يحكيها قدامكم بالشغل، رح تكونوا فاهمين أكثر منه"],act:"",tip:""},
+{en:"Four circles, one inside the other",ar:"أربع دوائر جوا بعض",sec:"الساعة الأولى",t:"38–40 د",idea:"الذكاء الاصطناعي هو المظلة الكبيرة. جواه تعلّم الآلة، جواه التعلم العميق، وجواه الذكاء الاصطناعي التوليدي اللي بيستخدمه الناس اليوم.",say:["AI: أي آلة بتعمل إشي كان بدّه تفكير إنسان","Machine Learning: بتتعلم من الأمثلة، زي المنسف","Deep Learning: شبكات ضخمة مستوحاة من الدماغ","Generative AI: مش بس بيفهم، بينتج نص وصور وصوت وكود"],act:"",tip:""},
+{en:"Six words you'll hear every day",ar:"مصطلحات (1): LLM، النموذج، التوكن…",sec:"الساعة الأولى",t:"40–44 د",idea:"امشِ على الجدول سطر سطر، جملة لكل مصطلح مع التشبيه.",say:["LLM: زي اقتراحات الكيبورد بالموبايل، بس مقروء نص الإنترنت","النموذج هو المحرك، و ChatGPT هو السيارة اللي فيها المحرك","التدريب: سنوات الجامعة. استخدامك إله هو الشغل بعد التخرج","التوكن: قطعة صغيرة من النص، والخدمات المدفوعة بتحسب عليك فيها"],act:"ديمو التوكنز: الصق نفس الجملة بالعربي والإنجليزي بأداة Tokenizer وورجيهم الفرق بالعدد.",tip:"جرّب رابط أداة الـ Tokenizer قبل المحاضرة."},
+{en:"Six more, and the last two matter most",ar:"مصطلحات (2): السياق، الهلوسة، الوكيل…",sec:"الساعة الأولى",t:"44–46 د",idea:"ركّز على آخر اثنين: الأتمتة والوكيل، لأنهم مستقبل الكورس.",say:["نافذة السياق زي الطاولة: إذا امتلت، الأوراق القديمة بتوقع وبينسى أول المحادثة","الهلوسة: زي طالب بالامتحان ما بيعرف الجواب وما بده يترك السؤال فاضي","الأتمتة: سكة قطار، نفس المسار دايماً. الوكيل: السواق اللي بيختار الطريق"],act:"",tip:""},
+{en:"A chatbot answers. An agent gets it done",ar:"الشات بوت بيجاوب، الوكيل بيخلّص الشغلة",sec:"الساعة الأولى",t:"46–47 د",idea:"نفس الطلب مرتين: «اقترحلي مطاعم بعمّان» الشات بوت بيعطيك قائمة، والوكيل بيدوّر وبيقارن وبيحجز وبيحطلك الحجز بالتقويم.",say:["السنة الماضية كان السؤال: شو بقدر أسأل الذكاء الاصطناعي؟","هسا صار السؤال: شو بقدر أخليه يعمل عني؟ وهاد اللي بنوصله بآخر الكورس"],act:"إذا عندك أداة Agent، ورجيهم مهمة قصيرة مجرّبة مسبقاً أو فيديو مسجّل.",tip:""},
+{en:"A long chat starts to forget how it began. Why?",ar:"اختبار: ليش بينسى أول المحادثة؟",sec:"الساعة الأولى",t:"47–48 د",idea:"الجواب الصح: B، نافذة السياق امتلت.",say:["سؤال إضافي: اللي بيحجزلك بدل ما يقترح؟ الوكيل","و ChatGPT نموذج ولا تطبيق؟ تطبيق فيه نموذج GPT"],act:"Poll سريع بالزوم.",tip:"الجواب مش على الشريحة."},
+{en:"A strong prompt has four parts",ar:"البرومبت القوي من 4 أجزاء",sec:"الساعة الأولى",t:"48–52 د",idea:"مقارنة لايف: برومبت ضعيف «اكتبلي إيميل لشركة» قدام برومبت قوي فيه الأجزاء الأربعة. شغّل الاثنين وقارن.",say:["المعادلة: مين أنت + شو بدك + التفاصيل + شكل النتيجة","كل ما أعطيته أكثر، بيعطيك أحسن"],act:"",tip:""},
+{en:"Two rules that keep you safe",ar:"قاعدتين للأمان",sec:"الساعة الأولى",t:"52–60 د",idea:"ديمو الهلوسة: اسأله عن قانون مش موجود، مثلاً «قانون العمل الأردني رقم 47 لسنة 2023 عن العمل عن بعد». إذا اخترع جواب، هاي أحسن لحظة بالمحاضرة.",say:["الذكاء الاصطناعي زي موظف شاطر بس ما بحب يقول «ما بعرف»","أي رقم أو اسم أو قانون أو مصدر: تأكد منه بنفسك","ما تحط أبداً: رقم هوية، بيانات بنك، كلمات سر، ملفات شغل سرية","قبل البريك: الكورس 7 محاضرات وبيبلش [التاريخ]، الرابط بالشات"],act:"",tip:"قبل البريك اطلب منهم يجهزوا السي في أو LinkedIn، ويفتحوا GitHub و ChatGPT أو Claude على اللابتوب."},
+{en:"10 · Minute break",ar:"بريك 10 دقائق",sec:"بريك",t:"60–70 د",idea:"خلّي عدّاد الوقت على الشاشة مع سؤال بالشات: «شو الوظيفة اللي حابب تقدّم عليها؟»",say:["لما ترجعوا رح نبلش نبني مواقعكم","جهزوا السي في أو رابط LinkedIn"],act:"",tip:"المساعد يحط رابط التسجيل بالشات خلال البريك."},
+{en:"03 · Build your portfolio with AI",ar:"القسم الثالث: نبني البورتفوليو",sec:"الساعة الثانية",t:"70–72 د",idea:"أهلاً من جديد. للي لسا واصل: بالساعة الأولى شفنا شو الذكاء الاصطناعي وبنينا موقع للمتطوع بـ 5 دقائق. هسا دوركم.",say:["خمس خطوات، أنا بعمل كل خطوة أول، وبعدين إنتو بتعملوها"],act:"«اكتبوا ✅ إذا فاتحين GitHub و ChatGPT أو Claude»",tip:""},
+{en:"Five steps from CV to live website",ar:"خمس خطوات من السي في للموقع",sec:"الساعة الثانية",t:"72–75 د",idea:"اشرح الطريقة: كل خطوة أنا بعملها على الشاشة، بعدين إنتو بتعملوها والعداد شغّال، وبعدين بتكتبوا ✅ بالشات.",say:["لا تسبقوني ولا تتأخروا","اللي بيعلق، مش مشكلة أبداً، يكتب ❌ والمساعد بياخده على غرفة"],act:"",tip:"المساعدين جاهزين بالـ Breakout Rooms."},
+{en:"Write your website content with AI",ar:"الخطوة 1: محتوى الموقع",sec:"الساعة الثانية",t:"75–85 د",idea:"أي موقع شخصي بحتاج محتوى: مين أنت، شو بتعرف، شو عملت. الذكاء الاصطناعي بيرتّب السي في تبعك وبيكتبه أحسن.",say:["انسخوا البرومبت الأول من الشات، والصقوا تحته السي في","مهم جداً: شيلوا رقم التلفون والعنوان، الموقع رح يكون عام","ما عندك سي في؟ اكتب 3–4 أسطر عن حالك وهو بيسألك الباقي"],act:"بعد 5 دقائق: «مين عجبته النبذة؟ الصقها بالشات» واقرأ وحدة أو ثنتين.",tip:"المساعد يحط البرومبت 1 بالشات قبل ما تبدأ."},
+{en:"Step 2: generate your website",ar:"الخطوة 2: توليد الموقع",sec:"الساعة الثانية",t:"85–97 د",idea:"بنفس المحادثة يلصقوا البرومبت الثاني ويختاروا لون. البرومبت صار فيه مكان دائري لصورتهم الشخصية يبدلوها بعدين.",say:["اللي رح يطلع اسمه كود HTML، لغة كل صفحات الإنترنت. لا تخافوا منه","بالأول كنت لازم تتعلم تكتبه بشهور، هسا بتوصف شو بدك وهو بيكتبه","Claude بيورجيك المعاينة جنب المحادثة، وبـ ChatGPT اضغط Preview"],act:"«اللي شايف موقعه هسا يكتب 🔥» واطلب من واحد يعمل شير شاشة 30 ثانية.",tip:"اللي ما ظهرتله معاينة: Notepad ← الصق ← احفظ باسم index.html ← افتحه بالمتصفح."},
+{en:"Step 3: one or two tweaks make it yours",ar:"الخطوة 3: تعديل يخليه يشبهك",sec:"الساعة الثانية",t:"97–105 د",idea:"أهم مهارة بالذكاء الاصطناعي مش أول برومبت، هي التعديل. زي ما بتحكي مع مصمم: «حلو، بس غيّر اللون وكبّر الاسم».",say:["اعطوه تعديل أو تعديلين بس، بعد المحاضرة عدلوا قد ما بدكم","دايماً اختموا بـ «Return the full updated code»"],act:"",tip:""},
+{en:"Upload your website to GitHub",ar:"الخطوة 4: رفع الموقع على GitHub",sec:"الساعة الثانية",t:"105–125 د",idea:"هسا الموقع على جهازهم بس. GitHub بيستضيف مواقع مجاناً، ومجرد إنه عندك حساب فيه هاد إشي بينحط بالسي في.",say:["+ ← New repository","الاسم بالضبط: username.github.io، و Public، و Create","Add file ← Create new file ← index.html","الصقوا الكود كله، وبعدين Commit changes مرتين"],act:"كل خطوة: اعملها، استنى ✅ من الناس، بعدين اللي بعدها.",tip:"إنت بتضل بالغرفة الرئيسية، والمساعدين بياخدوا اللي بيكتب ❌."},
+{en:"Three mistakes break most first websites",ar:"أكثر 3 أخطاء",sec:"الساعة الثانية",t:"125–130 د",idea:"احكيهم قبل ما يبلشوا الخطوة 4، ومرة ثانية لما حدا يعلق.",say:["اسم الـ repository مش نفس اسم المستخدم بالضبط، انتبه للحروف الكابتل","اسم الملف Index.html أو index.html.txt بدل index.html","نسخ جزء من الكود بس: لازم يبلش بـ <!DOCTYPE html> ويخلص بـ </html>","اللي خلّص: استنى دقيقة وافتح username.github.io والصق الرابط بالشات"],act:"",tip:"«اللي لسا ما خلّص، أول عشر دقائق بعد البريك إلك. ما حدا بيطلع بدون موقع.»"},
+{en:"10 · Minute break",ar:"بريك 10 دقائق",sec:"بريك",t:"130–140 د",idea:"خلّي على الشاشة: كم موقع انشر لحد هسا؟ «الصق رابطك بالشات».",say:["بعد البريك: جدار المواقع، وممكن موقعك يكون عليه"],act:"",tip:"المساعدين بيضلوا بالغرف مع اللي علقوا."},
+{en:"04 · Publish, showcase, what's next",ar:"القسم الرابع: النشر والكورس",sec:"الساعة الثالثة",t:"140 د",idea:"أهلاً فيكم. لحد هسا انشر [العدد] موقع! العشر دقائق هاي للي لسا ما خلّص.",say:[],act:"",tip:""},
+{en:"Step 5: open your link and share it",ar:"الخطوة 5: افتح الرابط وشاركه",sec:"الساعة الثالثة",t:"140–150 د",idea:"موقعهم على https://username.github.io. إذا طلعلهم 404 يستنوا دقيقة ويعملوا تحديث، GitHub بياخد شوي وقت أول مرة.",say:["إذا ضل 404 بعد 3 دقائق: Settings ← Pages ← main ← Save","اشتغل؟ الصق الرابط بالشات"],act:"",tip:"اللي علق نهائياً: يفتح الملف بالمتصفح، وقله «ابعتلي اسم المستخدم وبننشره سوا بعد المحاضرة» — وهاي فرصة تحكي معه عن التسجيل."},
+{en:"Three hours ago… now your website is live",ar:"⭐ جدار المواقع",sec:"الساعة الثالثة",t:"150–158 د",idea:"افتح 5–6 مواقع من الشات واحد ورا الثاني، واحكي عن كل واحد جملة حقيقية بالاسم. نوّع بين طالب وموظف.",say:["«موقع سارة الألوان هادية ومرتبة… موقع محمد مشاريعه واضحة»","قبل 3 ساعات أغلبكم ما كان بيعرف شو يعني GitHub ولا HTML","اللي تغيّر مش إنكم صرتوا مبرمجين، اللي تغيّر إنكم تعلمتوا تحكوا مع الأداة صح"],act:"«حطوا الرابط على LinkedIn اليوم واعملولي تاغ»",tip:"هاي أحلى لحظة بالمحاضرة، لا تستعجلها."},
+{en:"What you built today is the first 10%",ar:"اللي بنيتوه هو أول 10%",sec:"الساعة الثالثة",t:"158–160 د",idea:"الموقع ممتاز، بس هو أول 10% من اللي بتقدروا تعملوه.",say:["تخيلوا موقعك عليه دومين باسمك وفيه فورم تواصل","تخيلوا الشغلة المملة اللي كتبتها بالشات أول المحاضرة صارت تصير لحالها كل يوم","هاد الكورس"],act:"",tip:"ارجع لـ 2–3 أجوبة من الـ Ice break بالاسم."},
+{en:"Seven lectures, each one ends with something you built",ar:"خريطة الكورس: 7 محاضرات",sec:"الساعة الثالثة",t:"160–163 د",idea:"امشِ على المحاضرات بسرعة، وركّز على العمود الأخير: شو بيطلع معهم من كل محاضرة.",say:["كل محاضرة بتخلص وإنت بنيت إشي حقيقي"],act:"",tip:"عدّل الجدول على محتوى كورسك الفعلي قبل المحاضرة."},
+{en:"What the course gives you",ar:"شو بيعطيك الكورس",sec:"الساعة الثالثة",t:"163–165 د",idea:"جملة للطالب وجملة للموظف.",say:["للطلاب: مهارة أغلب زملائكم ما عندهم، وبورتفوليو ومشروع حقيقي قبل التخرج","للموظفين: بتوفروا ساعات كل أسبوع، وبتصيروا الشخص اللي الفريق بيرجعله بأسئلة الذكاء الاصطناعي"],act:"",tip:""},
+{en:"Questions you might be asking yourself",ar:"المخاوف: رد قبل ما يسألوا",sec:"الساعة الثالثة",t:"165–168 د",idea:"جاوب على الأسئلة اللي ببالهم قبل ما يسألوها، جملة لكل سؤال.",say:["«بدي أكون مبرمج؟» لأ، اليوم بنيتوا مواقع بدون سطر كود","«رح ياخذ شغلي؟» اللي رح ياخذ شغلك شخص بيعرف يستخدمه. خليك إنت هاد الشخص","«بقدر أتعلمه من يوتيوب؟» بتقدر، بس اليوم شفت الفرق بين إنك تتفرج وإنك تبني مع حدا بيساعدك"],act:"",tip:""},
+{en:"Course details",ar:"تفاصيل الكورس",sec:"الساعة الثالثة",t:"168–172 د",idea:"المواعيد، المدة، المنصة، وشو بحتاجوا: لابتوب ونت بس. وبعدها أسئلة سريعة من الشات.",say:["الرابط بالشات، والـ QR على الشاشة للي على الموبايل"],act:"المساعد بيجمع الأسئلة من الشات ويرتبها. جاوب أسئلة الكورس أولاً.",tip:"الأسئلة التقنية الخاصة: «بنحكي فيها بجروب الواتساب»."},
+{en:"What you're leaving with today",ar:"شو طالعين فيه اليوم",sec:"الساعة الثالثة",t:"172–175 د",idea:"ملخص سريع بأربع نقاط، وبعدها مباشرة للتسجيل.",say:["الذكاء الاصطناعي بيتعلم من الأمثلة، والبرمجة بتمشي على قواعد","صرتوا تعرفوا المصطلحات: LLM، توكنز، نافذة السياق، الوكيل","البرومبت: مين، شو، التفاصيل، والشكل. ودايماً تأكد","وموقع بنيتوه ونشرتوه بمحاضرة وحدة"],act:"",tip:""},
+{en:"REGISTER TODAY",ar:"سجّل اليوم",sec:"الساعة الثالثة",t:"175–180 د",idea:"اطلب التسجيل وهم موجودين. الرابط بالشات، والتسجيل بياخد دقيقة.",say:["سجلوا هسا ونحنا مع بعض، واكتبوا ✅ لما تخلصوا","كل اللي حضروا اليوم، سجلوا ولا لأ، رح أضيفكم على جروب الواتساب وأبعتلكم ملف البرومبتات","اليوم بلشتوا بموقع، وبآخر الكورس رح يكون عندكم نظام شغل كامل. شكراً، وبشوفكم [التاريخ]"],act:"عدّاد حي: كل ما حدا يكتب ✅ اقرأ اسمه.",tip:"خليك واقف جنب الـ QR، ولا تسكّر قبل دقيقتين صمت للتسجيل."}
+];
+const secs=["البداية","الساعة الأولى","بريك","الساعة الثانية","الساعة الثالثة"];
+const $=id=>document.getElementById(id);
+let i=0;
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const hex=n=>`<svg class="hex" viewBox="0 0 80 92" aria-label="شريحة ${n}"><polygon points="40,0 80,23 80,69 40,92 0,69 0,23" fill="#F5A019"/><text x="40" y="58" text-anchor="middle" style="font-size:32px">${String(n).padStart(2,"0")}</text></svg>`;
+function show(n){
+  i=Math.max(0,Math.min(S.length-1,n));const s=S[i];
+  $("card").innerHTML=`<div class="top">${hex(i+1)}<div><p class="en">${esc(s.en)}</p><h2 class="ar">${esc(s.ar)}</h2></div></div>
+  <p class="idea">${esc(s.idea)}</p>
+  <div class="grid">${s.say.length?`<div class="card"><h3>قول</h3><ul>${s.say.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:"<div></div>"}
+  <div>${s.act?`<div class="card t"><h3>تفاعل مع الحضور</h3><p>${esc(s.act)}</p></div>`:""}${s.tip?`<p class="tip"><b class="lab">تنبيه: </b>${esc(s.tip)}</p>`:""}</div></div>`;
+  $("sec").textContent=s.sec;$("time").textContent=s.t;
+  $("prog").style.width=((i+1)/S.length*100)+"%";
+  $("prev").disabled=i===0;$("next").disabled=i===S.length-1;
+  document.querySelectorAll(".chip").forEach((c,k)=>c.classList.toggle("on",k===i));
+  try{history.replaceState(null,"","#s"+(i+1))}catch(e){}
+}
+$("strip").innerHTML=S.map((s,k)=>`<button class="chip${/^\d\d ·/.test(s.en)||s.sec==="بريك"?" s":""}" data-k="${k}" title="${esc(s.ar)}">${k+1}</button>`).join("");
+$("strip").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)show(+b.dataset.k)});
+$("prev").onclick=()=>show(i-1);$("next").onclick=()=>show(i+1);
+document.addEventListener("keydown",e=>{
+  if(["ArrowRight","PageDown"," "].includes(e.key)){e.preventDefault();show(i+1)}
+  else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();show(i-1)}
+  else if(e.key==="Home")show(0);else if(e.key==="End")show(S.length-1);
+});
+const h=location.hash.match(/^#s(\d+)$/);show(h?+h[1]-1:0);
+}
+</script>
+</body>
+</html>

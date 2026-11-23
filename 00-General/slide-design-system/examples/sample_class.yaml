@@ -1,0 +1,139 @@
+# Sample class outline: shows every slide type the generator supports.
+# Copy this file per class, replace the text, then run:
+#   python build_deck.py examples/sample_class.yaml -o sample_class.pptx
+meta:
+  course: AI Certified Business Professional
+  footer: "AI Certified Business Professional  ·  Class 01"   # optional, defaults to course
+
+slides:
+  - type: cover
+    title: "AI Certified\nBusiness\nProfessional"
+    subtitle: "Class 01 · Foundations of AI for business"
+    date: "[Date / Cohort]"
+
+  - type: trainer
+    name: "[Trainer name]"
+    role: "[Professional title]"
+    points:
+      - "[Qualifications and certifications]"
+      - "[Relevant professional experience]"
+      - "[Areas of expertise]"
+    photo: null            # path to a photo, or leave empty for a placeholder
+
+  - type: agenda
+    items:
+      - What AI is, and what it is not
+      - How generative AI works in plain language
+      - Where AI creates value in a business
+      - Hands-on activity and knowledge check
+
+  - type: objectives
+    items:
+      - Explain the difference between **AI, machine learning and generative AI**
+      - Identify three business processes where AI can save time
+      - Write a clear, structured prompt for a business task
+
+  - type: section
+    number: 1
+    title: What AI is, and what it is not
+    description: A shared vocabulary for the rest of the course.
+
+  - type: content
+    title: Three terms you will hear every day
+    lead: Each term is a subset of the one before it.
+    bullets:
+      - "**Artificial intelligence:** systems that perform tasks that normally need human judgement"
+      - "**Machine learning:** systems that learn patterns from data instead of fixed rules"
+      - "**Generative AI:** models that create new text, images or code from a prompt"
+    notes: Ask the group for one example of each before revealing the definitions.
+
+  - type: cards
+    title: Where AI helps a business today
+    cards:
+      - heading: Automate
+        text: Take repetitive, rules-based work off people's desks.
+      - heading: Analyse
+        text: Find patterns in data faster than manual review.
+      - heading: Create
+        text: Draft content, code and ideas as a starting point.
+
+  - type: two_column
+    title: AI is good at, AI struggles with
+    columns:
+      - heading: Strong at
+        points: [Summarising long documents, Drafting first versions, Spotting patterns at scale]
+      - heading: Weak at
+        points: [Guaranteed factual accuracy, Context it was never given, Accountability for decisions]
+
+  - type: stats
+    title: The business case in numbers
+    stats:
+      - {value: "3×", label: "faster first drafts reported by pilot teams"}
+      - {value: "40%", label: "of routine tasks could be partly automated"}
+      - {value: "1 in 2", label: "employees already use AI tools at work"}
+    source: "[Replace with your cited source]"
+
+  - type: process
+    title: How a generative model answers a prompt
+    steps:
+      - {heading: Prompt, text: "You describe the task and context."}
+      - {heading: Tokens, text: "Text is split into small pieces the model can process."}
+      - {heading: Predict, text: "The model predicts the most likely next piece, again and again."}
+      - {heading: Review, text: "A human checks, edits and owns the result."}
+
+  - type: image_text
+    title: Anatomy of a good prompt
+    lead: Good prompts give the model what a new colleague would need.
+    points:
+      - "**Role:** who the AI should act as"
+      - "**Task:** what you want, in one sentence"
+      - "**Context:** audience, constraints, examples"
+      - "**Format:** how the answer should look"
+    image: null
+    image_label: "Prompt diagram"
+
+  - type: table
+    title: Choosing the right tool
+    header: [Need, Tool type, Example]
+    rows:
+      - [Write and summarise, Chat assistant, "Claude, ChatGPT"]
+      - [Analyse spreadsheets, AI in office suite, Copilot in Excel]
+      - [Automate workflows, No-code automation, "Zapier, Make"]
+
+  - type: quote
+    quote: "AI will not replace managers, but managers who use AI will replace those who do not."
+    attribution: "[Attribution]"
+
+  - type: activity
+    label: Activity
+    title: Write your first business prompt
+    goal: Turn a vague request into a structured prompt.
+    steps:
+      - Pick a real task from your own job
+      - Write it as a one-line request
+      - "Rewrite it using **role, task, context, format**"
+      - Compare both outputs with a partner
+    time: 15 minutes
+    format: Pairs
+    deliverable: Before-and-after prompt
+    tools: Any chat assistant
+
+  - type: quiz
+    question: Which statement about generative AI is true?
+    options:
+      - It always returns factually correct answers
+      - It predicts likely output based on patterns in data
+      - It understands your company without being told
+      - It removes the need for human review
+    answer: B
+    explanation: Generative models predict likely continuations; they can be confidently wrong.
+
+  - type: takeaways
+    items:
+      - Generative AI is one branch of machine learning, which is one branch of AI
+      - Structure every prompt with role, task, context and format
+      - A human always reviews and owns AI output
+
+  - type: closing
+    title: THANK YOU
+    subtitle: Questions & discussion
