@@ -6,7 +6,7 @@
 
 ابني workflow بـ n8n فيه على الأقل:
 
-1. **Trigger** واحد: Webhook، أو Schedule Trigger، أو Form Trigger، أو Manual Trigger لو المهمة يدوية.
+1. **Trigger** واحد: Gmail Trigger، أو Webhook، أو Schedule Trigger، أو Form Trigger، أو Manual Trigger لو المهمة يدوية.
 2. **node منطق أو AI** واحد على الأقل: IF، أو Switch، أو Edit Fields، أو HTTP Request لموديل (OpenRouter أو Ollama).
 3. **Output** واحد: Google Sheets، أو Telegram، أو Gmail، أو Respond to Webhook.
 
@@ -34,8 +34,19 @@
 | طلبات إجازة | Form Trigger | IF: هل التاريخ والسبب موجودين؟ | Google Sheets |
 | مترجم سريع | Webhook | AI يترجم للإنجليزي | Respond to Webhook |
 | تذكير فواتير | Schedule كل شهر | Google Sheets (قراءة) + IF: مستحقة هالأسبوع؟ | Telegram |
-| فرز إيميلات | Gmail Trigger | AI يصنّف (مثل الديمو) | Gmail label أو Sheet |
+| فواتير من الإيميل | Gmail Trigger (فلتر: `subject:invoice` أو `فاتورة`) | AI يطلع المبلغ والتاريخ والمرسل | Google Sheets |
+| ملخص الإيميل اليومي | Schedule كل يوم 8:00 + Gmail (Get many، غير مقروء) | AI يلخص بـ 5 نقاط | Gmail لإلك |
 | طقس للفريق | Schedule | HTTP Request لـ Open-Meteo (بدون مفتاح) | Telegram |
+
+## بونص: خلي Claude يبنيه عن طريق MCP
+
+إذا وصلت Claude Desktop بـ n8n (الدليل، قسم ربط Claude):
+
+1. احكي لـ Claude بالعربي أو الإنجليزي شو بدك: الـ trigger، الخطوات، والنتيجة، وأسماء الـ credentials اللي بدك يستخدمها. وقله **ما ينشر** الـ workflow.
+2. افتح الـ workflow بـ n8n وجرّبه node بـ node.
+3. اكتب سطر واحد بالتسليم: **شو الشي اللي Claude ما عمله صح، وكيف صلّحته؟** (أو طلبت منه يصلّحه.)
+
+**قاعدة أمان:** Claude بيبني، إنت بتفحص وبتنشر. أي workflow بيبعث إيميل أو بيحذف شي، جرّبه أول على بيانات تجريبية.
 
 ## معايير التقييم
 
@@ -51,4 +62,4 @@
 - **سمّي كل node** اسم بيشرح شو بيعمل ("Check dates" أحسن من "If1").
 - ابدأ بالـ **Test URL** وبعدين **Publish**.
 - إذا علقت: افتح الـ node اللي فيه المشكلة، واقرأ الـ INPUT والـ OUTPUT. 90% من المشاكل بتنحل هيك.
-- احتفظ بالـ workflow، **رح نستخدمه بالجلسة 6** لما نخلي Claude يشغّله عن طريق MCP.
+- احتفظ بالـ workflow واتصال Claude بـ n8n، **رح نستخدمهم بالجلسة 6** لما Claude يشتغل كـ agent على أكثر من أداة مع بعض.

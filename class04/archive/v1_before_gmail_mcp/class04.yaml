@@ -1,0 +1,354 @@
+# Session 04 outline: Automation and n8n (3 hours, breaks at 1:00 and 2:00)
+# Plan: "AI and Automation Course: 8-session plan" (Claude Doc R4Auz51Qu71KZae9QukHdK), Session 4.
+# Build: python /mnt/project-files/slide-design-system/build_deck.py class04.yaml -o class04.pptx
+# Companion files (same folder): class04_demo_script, class04_install_guide, class04_preclass_checklist,
+#   class04_homework, and demo/ (n8n workflow JSON, sample payloads, trigger scripts).
+# Times in notes are from the start of the session (0:00 = start).
+meta:
+  course: AI and Automation Course
+  footer: "AI and Automation Course  ·  Session 04"
+
+slides:
+  # ---------------------------------------------------------------- 0:00 - 0:15 recap
+  - type: cover
+    title: "AI and\nAutomation"
+    subtitle: "Session 04 · Automation and n8n"
+    date: "[Date] · 3 hours"
+    notes: "Before start: n8n running on your laptop (http://localhost:5678) with the 3 demo workflows imported, Telegram open on your phone and mirrored or on a second tab, the Google Sheet open in a tab, PowerShell open in the demo folder. Ask arrivals to start Docker Desktop or open a terminal; we install n8n after the first break."
+
+  - type: agenda
+    items:
+      - "Recap of Session 3: local models and tool calling"
+      - "Automation words: trigger, action, workflow, node, data"
+      - "n8n: open source, self-host or cloud, credentials, expressions"
+      - "Core nodes, adding AI, testing and errors"
+      - "Live demo: message in, AI sorts it, Sheet row and Telegram alert"
+      - "Your homework: a 3-node workflow from your own work"
+    notes: "0:00. Breaks at 1:00 and 2:00, 10 minutes each. Tell the group: by the end of today every person has n8n running and has sent a message through a real workflow."
+
+  - type: quiz
+    question: "Session 3 recap: when a local model returns a tool call, who actually runs the tool?"
+    options:
+      - "The model runs it inside Ollama"
+      - "Your code (or app) runs it, then sends the result back"
+      - "Ollama sends it to the cloud to run"
+      - "Nobody, the tool call is only text"
+    answer: B
+    explanation: "The model only asks for the tool with arguments. Your program runs it and returns the result. n8n is a tool that does this plumbing for us."
+    notes: "0:00 to 0:15, recap. Ask three quick questions out loud before this slide: 1) Give one reason to run a model locally (privacy, no internet, no per-token cost). 2) One reason to use the cloud (bigger, smarter, faster on a normal laptop). 3) What port does Ollama listen on? (11434). Then this quiz. Answer B. Link: today we stop writing the plumbing code ourselves; n8n does it with boxes and arrows. Take open questions from Session 3 here, max 5 minutes."
+
+  - type: objectives
+    intro: "After this session you will be able to:"
+    items:
+      - "Explain **trigger, action, node and data flow** in one minute"
+      - "Install and run **n8n** on your own laptop"
+      - "Build a workflow that **calls an AI model** and uses its answer"
+      - "Test a workflow and **handle errors** before you trust it"
+    notes: "0:12. Come back to this slide at 2:55 and ask for a show of hands per line."
+
+  # ---------------------------------------------------------------- 0:15 - 1:00 concepts
+  - type: section
+    number: 1
+    title: How automation thinks
+    description: Every automation is a trigger, some steps, and data moving between them.
+    notes: "0:15. Module 1 runs 45 minutes: 25 concepts, 20 n8n tour on your screen."
+
+  - type: process
+    title: Every automation has the same shape
+    steps:
+      - {heading: Trigger, text: "The event that starts it: a form, a message, a new row, every Monday 9:00."}
+      - {heading: Actions, text: "The steps that follow: call AI, add a row, send a message."}
+      - {heading: Data flow, text: "Each step passes its output to the next one as data."}
+      - {heading: Result, text: "Something useful happens without you clicking anything."}
+    notes: "Use a real example from the room. Ask: what do you copy-paste every day? Write one answer on the board as Trigger, Actions, Result. Keep it for the activity at 0:45."
+
+  - type: table
+    title: The words n8n uses
+    header: [Word, What it means, Example]
+    rows:
+      - [Workflow, "The whole automation on one canvas", "Customer message triage"]
+      - [Node, "One box, one step", "Google Sheets: Append row"]
+      - [Trigger node, "The first node, what starts it", "Webhook, Schedule, Form"]
+      - [Item, "One record of data moving between nodes", "One message with name and text"]
+      - [Execution, "One run you can open and inspect", "Run #42, all green"]
+      - [Credential, "A saved key or sign-in", "OpenRouter key, Telegram bot token"]
+    notes: "Items are the key idea beginners miss: a node runs once per item. If a Sheets node outputs 10 rows, the next node runs 10 times. Show the item count badge on a node later in the demo."
+
+  - type: cards
+    title: Data moves between nodes as JSON
+    cards:
+      - heading: Input
+        text: "Each node receives items from the node before it, as JSON."
+      - heading: Output
+        text: "It adds or changes fields and passes new items on."
+      - heading: Expression
+        text: "{{ $json.message }} reads a field from the current item."
+      - heading: Earlier node
+        text: "{{ $('Webhook').item.json.body.name }} reads from any earlier node."
+    notes: "Tie back to Session 2: JSON is the same format the API returned. In n8n you rarely type expressions by hand: drag a field from the input panel on the left into a parameter and n8n writes the expression for you. Show this in the demo."
+
+  - type: two_column
+    title: n8n is open source, run it your way
+    columns:
+      - heading: Self-host (today)
+        points:
+          - "Free, runs on your laptop or a server"
+          - "Your data stays on your machine"
+          - "Docker or npm, opens on port 5678"
+          - "You handle updates and uptime"
+          - "Webhooks need a public URL to reach it"
+      - heading: n8n Cloud
+        points:
+          - "Paid plans after a free trial"
+          - "Nothing to install, always online"
+          - "Public webhook URL out of the box"
+          - "Data hosted by n8n in the EU"
+          - "Good for teams and 24/7 workflows"
+    notes: "n8n is 'fair-code' (Sustainable Use License): free to self-host for your own and internal business use, not to resell as a hosted service. Check current Cloud prices on n8n.io before class; they change. Today everyone self-hosts so nobody needs a card."
+
+  - type: cards
+    title: Four ways a workflow can start
+    cards:
+      - heading: Manual
+        text: "You click Execute workflow. For building and testing."
+      - heading: Webhook
+        text: "Another app sends an HTTP request to a URL n8n gives you."
+      - heading: Schedule (Cron)
+        text: "Every hour, every day at 8:00, first of the month."
+      - heading: App event
+        text: "New email, new Telegram message, new row, new form entry."
+    notes: "Schedule Trigger is n8n's Cron: you can pick intervals or write a cron expression like 0 8 * * 1-5 (8:00 on weekdays). Webhook is the one we use in the demo: it turns your workflow into a mini API, exactly like the server from Session 2."
+
+  - type: content
+    title: Credentials keep your keys out of the workflow
+    lead: "Save a key once, reuse it in any node, never paste it into a field."
+    bullets:
+      - "**Stored encrypted** in n8n, not inside the workflow JSON"
+      - "**Exported workflows** carry only the credential name, not the key"
+      - "**One per service:** OpenRouter header auth, Telegram bot token, Google OAuth"
+      - "**Share a workflow safely:** the other person adds their own credentials"
+    notes: "Same rule as Session 2: the key lives in an environment variable or a vault, never in code. Show the Credentials page in n8n (Overview > Credentials). Mention the encryption key: if you move n8n to another machine, keep the same N8N_ENCRYPTION_KEY or saved credentials stop working."
+
+  - type: activity
+    label: Activity
+    title: Draw your first automation on paper
+    goal: Turn one boring task from your work into trigger, steps and result.
+    steps:
+      - "Pick one task you repeat every week"
+      - "Write the **trigger**: what starts it?"
+      - "Write 2 to 4 **steps** and the app for each one"
+      - "Circle the step where **AI** could help"
+      - "Share with your neighbour in one minute"
+    time: 12 minutes
+    format: Individual, then pairs
+    deliverable: A 3 to 5 box sketch
+    tools: Paper or notes app
+    notes: "0:45 to 0:57. Walk around. Good sketches become homework. Watch for tasks with no digital trigger (e.g. 'my manager tells me'); suggest a form or a Telegram message as the trigger. 0:57: say the install happens right after the break, so start Docker Desktop now if you have it."
+
+  # ---------------------------------------------------------------- 1:00 - 1:10 break
+  - type: quote
+    quote: "Break · 10 minutes. Start Docker Desktop or open a terminal now."
+    attribution: "Back at 1:10 for the install"
+    notes: "1:00 to 1:10. During the break help anyone whose Docker Desktop will not start (WSL 2 not installed, virtualisation off in BIOS). Those people use the npx option."
+
+  # ---------------------------------------------------------------- 1:10 - 2:00 nodes, AI, testing
+  - type: section
+    number: 2
+    title: Build blocks, AI and testing
+    description: Install n8n, learn five core nodes, plug in a model, then try to break it.
+    notes: "1:10. Module 2 runs 50 minutes: install 12, core nodes 15, AI 12, testing and errors 11."
+
+  - type: two_column
+    title: Install n8n on your laptop in one command
+    columns:
+      - heading: "Option A: Docker (recommended)"
+        points:
+          - "Install and start Docker Desktop"
+          - "docker volume create n8n_data"
+          - "docker run -it --rm --name n8n -p 5678:5678"
+          - "-v n8n_data:/home/node/.n8n docker.n8n.io/n8nio/n8n"
+          - "Open http://localhost:5678"
+      - heading: "Option B: Node.js (npx)"
+        points:
+          - "Install Node.js 24 LTS or newer"
+          - "node -v to check the version"
+          - "npx n8n"
+          - "Open http://localhost:5678, create the owner account"
+    notes: "1:10 to 1:22. The full command list is in class04_install_guide (Arabic). Common blockers: Docker says WSL 2 is missing (run wsl --install as admin, restart); port 5678 already used (add -p 5679:5678 and open 5679); npx fails with an engine error (Node too old; install current LTS from nodejs.org). npx prints 'Running n8n outside a container is deprecated': it still works today, but Docker is the long-term official route. The owner account is local only; any email works. Data persists in the n8n_data volume (Docker) or C:\\Users\\<you>\\.n8n (npx)."
+
+  - type: table
+    title: Five core nodes you will use in almost every workflow
+    header: [Node, What it does, Example]
+    rows:
+      - ["HTTP Request", "Calls any API: method, URL, headers, body", "Ask OpenRouter to classify a message"]
+      - ["Edit Fields (Set)", "Adds, renames or cleans fields", "Keep only name, text, category"]
+      - ["IF", "Two paths: true or false", "Is priority = high?"]
+      - ["Switch", "Many paths by value or rule", "complaint / order / question / other"]
+      - ["Code", "A few lines of JavaScript when nodes are not enough", "Parse JSON from the AI answer"]
+    notes: "1:22 to 1:37. Build a 4-node toy live: Manual Trigger > Edit Fields (name, amount) > IF (amount > 100) > two Edit Fields (label big / small). Execute, open each node, show input on the left and output on the right. Then swap IF for Switch with three ranges. Learners follow on their own n8n."
+
+  - type: process
+    title: HTTP Request turns any API into a node
+    steps:
+      - {heading: Method, text: "POST to https://openrouter.ai/api/v1/chat/completions"}
+      - {heading: Auth, text: "Header Auth credential: Authorization = Bearer sk-or-..."}
+      - {heading: Body, text: "JSON with model and messages, filled with expressions."}
+      - {heading: Response, text: "The answer is in choices[0].message.content."}
+    notes: "This is exactly the request from the Session 2 Node.js server, just without code. Tip: in HTTP Request click Import cURL and paste a curl command; n8n fills method, URL, headers and body for you. Also mention the built-in AI nodes (Basic LLM Chain + OpenRouter Chat Model, AI Agent). They are easier for chat, but HTTP Request shows what really happens and works with any API."
+
+  - type: cards
+    title: Make the AI answer something the next node can use
+    cards:
+      - heading: Fixed labels
+        text: "Ask for one of: complaint, order, question, other. Nothing else."
+      - heading: JSON only
+        text: "Reply with JSON keys category, priority, summary. No extra text."
+      - heading: Low temperature
+        text: "Temperature 0 to 0.2 so the same message gets the same label."
+      - heading: Check it
+        text: "Parse the JSON and send anything strange to a fallback path."
+    notes: "1:37 to 1:49. Show the system prompt from the demo (demo/prompts.md). Ask the room: what goes wrong if the model answers 'Category: Complaint!' with a capital and punctuation? The Switch node will miss it. That is why we normalise to lowercase and check against a fixed list."
+
+  - type: content
+    title: Test before you switch it on
+    lead: "Build with test data, read every node, then go live."
+    bullets:
+      - "**Pin data:** freeze a node's output so you do not re-send real messages"
+      - "**Execute step:** run one node at a time and read input and output"
+      - "**Test URL vs production URL:** test listens once, production needs Publish"
+      - "**Executions list:** open any past run and see where it stopped"
+      - "**Edge cases:** empty text, English and Arabic, very long text"
+    notes: "1:49 to 1:55. The test URL contains /webhook-test/ and only works right after you click 'Listen for test event' or Execute workflow, for one call. The production URL contains /webhook/ and only works after the workflow is published (activated). This is the number one cause of 404 errors in class."
+
+  - type: cards
+    title: Plan for failure, it will happen
+    cards:
+      - heading: Retry on fail
+        text: "Node settings: retry 3 times, wait 2 seconds. Fixes timeouts and 429s."
+      - heading: On error
+        text: "Stop, continue, or send errors down a separate output to handle them."
+      - heading: Error workflow
+        text: "Error Trigger workflow that messages you when any workflow fails."
+      - heading: Clear reply
+        text: "Always answer the caller with Respond to Webhook, even on failure."
+    notes: "1:55 to 2:00. Common HTTP errors from Session 2 come back: 401 wrong key, 402 no credit, 429 too many requests, 5xx provider problem. The demo workflow uses Retry on fail on the AI node and an error output that still replies to the caller. Set the error workflow in Workflow settings > Error workflow."
+
+  # ---------------------------------------------------------------- 2:00 - 2:10 break
+  - type: quote
+    quote: "Break · 10 minutes. Import the demo workflow while you wait."
+    attribution: "Back at 2:10 for the live demo"
+    notes: "2:00 to 2:10. Share the demo folder (USB or chat). Learners import 04b_message_triage_no_accounts.json so they can follow without Google or Telegram."
+
+  # ---------------------------------------------------------------- 2:10 - 3:00 demo
+  - type: section
+    number: 3
+    title: "Live demo: AI message triage"
+    description: A message arrives, AI sorts and summarises it, the team gets a row and an alert.
+    notes: "2:10. Demo runs about 35 minutes, then 15 minutes for homework, quiz and close. Full script: class04_demo_script (Arabic)."
+
+  - type: process
+    title: What we are building
+    steps:
+      - {heading: Webhook, text: "Receives a customer message as JSON: name, channel, text."}
+      - {heading: AI classify, text: "OpenRouter returns category, priority, summary and language."}
+      - {heading: Clean and check, text: "Parse the JSON, fall back to 'other' if anything is wrong."}
+      - {heading: Sheet row, text: "Every message is logged in Google Sheets."}
+      - {heading: Telegram alert, text: "High priority only: the team is pinged on Telegram."}
+    notes: "Show the finished canvas first so they see the destination, then build or walk node by node. If Google or Telegram fails live, switch to workflow 04b (no external accounts) and keep going. The story does not change."
+
+  - type: image_text
+    title: The finished workflow in n8n
+    lead: "Nine nodes: one trigger, one AI call, two outputs, one reply."
+    points:
+      - "**Config** holds the model name in one place"
+      - "**AI classify** is an HTTP Request with retry on"
+      - "**Parse AI answer** never fails: bad JSON becomes 'other'"
+      - "**IF** sends only high priority to Telegram"
+      - "**Respond** tells the caller what happened"
+    image: assets/workflow_04a.png
+    image_label: n8n canvas
+    notes: "Screenshot of 04a_message_triage_sheets_telegram.json. Point at each node as you read the bullets."
+
+  - type: table
+    title: Send it a message from PowerShell
+    header: [Step, Command or action]
+    rows:
+      - ["1. Listen", "Click Execute workflow (test URL is now waiting)"]
+      - ["2. Send", ".\\send_message.ps1 -Url <test URL> -File sample_complaint.json"]
+      - ["3. Watch", "Nodes turn green; open AI classify and Parse"]
+      - ["4. Check", "New row in the Sheet, Telegram ping if high"]
+      - ["5. Go live", "Publish, then use the production URL (/webhook/)"]
+    notes: "Use the four sample payloads in demo/samples: complaint (Arabic, high), order (English, medium), question (Arabic, low), and empty text (tests the fallback). Run them in that order. curl alternative is in the demo script. Ask a learner to write their own message and send it from your laptop: the room loves seeing their words show up on Telegram."
+
+  - type: two_column
+    title: When the demo misbehaves
+    columns:
+      - heading: Symptom
+        points:
+          - "404 webhook not registered"
+          - "401 from AI classify"
+          - "Category is always other"
+          - "Sheets: 'Could not find column'"
+          - "Telegram: chat not found"
+      - heading: Fix
+        points:
+          - "Click Execute workflow again, or Publish and use /webhook/"
+          - "Check the Header Auth value starts with Bearer and a space"
+          - "Open Parse node input; the model added text around the JSON"
+          - "Sheet header row must match: Time, Name, Channel, Category..."
+          - "Send /start to the bot first, then re-check the chat ID"
+    notes: "Read this slide only if something breaks, otherwise skip it and point to the troubleshooting section in the demo script. It doubles as a reference for homework."
+
+  - type: image_text
+    title: "Plan B: same idea, no Google or Telegram"
+    lead: "Workflow 04b needs only the OpenRouter key."
+    points:
+      - "**Switch** sends each category down its own path"
+      - "Each path adds a **next action** with Edit Fields"
+      - "The answer comes back in the **webhook response**"
+      - "No internet at all? **04c** uses keyword rules, no AI"
+      - "Ask the room: which one understands sarcasm?"
+    image: assets/workflow_04b.png
+    image_label: Backup workflow
+    notes: "Learners follow along on this one on their own laptops. Show the Switch node's four outputs and the item count on each. Then run 04c (rules only) with the same complaint and ask: what happens with 'الكرتونة وصلت مفتوحة' if no keyword matches? That is the value of the AI step. 04b can also point at Ollama from Session 3 (see the yellow sticky note)."
+
+  - type: quiz
+    question: "Your webhook works when you click Execute workflow, but the website gets 404 an hour later. Why?"
+    options:
+      - "The AI key expired"
+      - "The site is calling the test URL, which only listens once"
+      - "Port 5678 is closed on Windows"
+      - "Webhooks only accept GET requests"
+    answer: B
+    explanation: "Test URLs (/webhook-test/) listen for one call after you click Execute. Publish the workflow and give the site the production URL (/webhook/)."
+    notes: "2:45. Give 30 seconds, hands up per option, then reveal. Second quick oral question: a Sheets node outputs 10 items; how many times does the next node run? (10)."
+
+  - type: activity
+    label: Homework
+    title: A 3-node workflow from your own work
+    goal: Automate one small real task with at least three nodes.
+    steps:
+      - "Start from your paper sketch from today"
+      - "Use a **trigger**, at least one **logic or AI** node, and one **output**"
+      - "Test with 3 different inputs, including one bad input"
+      - "Export the workflow JSON (no keys inside)"
+      - "Bring a screenshot and one sentence: time saved per week"
+    time: Before Session 5
+    format: Individual
+    deliverable: Workflow JSON + screenshot
+    tools: n8n, any AI or app node
+    notes: "2:48. Ideas if stuck: daily 8:00 summary of a news RSS to Telegram; form for leave requests to a Sheet with AI checking missing fields; webhook that translates a message to English. The homework sheet (class04_homework) has the checklist and marking. We will use these workflows in Session 6, when Claude calls them through MCP."
+
+  - type: takeaways
+    items:
+      - "A workflow is a **trigger**, some **nodes**, and **JSON items** flowing between them"
+      - "**HTTP Request** plus a credential connects n8n to any AI model or API"
+      - "Ask the AI for **fixed labels or JSON**, then check it before you use it"
+      - "**Test URL** to build, **Publish** for production, and plan for errors"
+    notes: "2:55. Return to the objectives slide for a show of hands. Next session: Claude features and Skills; in Session 6 Claude will run these n8n workflows by itself."
+
+  - type: closing
+    title: "Thank you"
+    subtitle: "Next: Session 5 · Claude features and Skills"
+    contact: "[Trainer name] · [email]"
+    notes: "3:00. Remind: homework due before Session 5; keep n8n installed, we need it again in Session 6."

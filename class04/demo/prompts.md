@@ -43,3 +43,26 @@ Any OpenRouter model works. Free models (names ending in `:free`) change often a
 | sample_order.json (English) | order | medium |
 | sample_question.json (Arabic) | question | low |
 | sample_empty.json | other | low (fallback) |
+
+---
+
+## Workflow 04d (Gmail): same system message, email as input
+
+The `AI classify` node in `04d_gmail_email_triage.json` uses the same system message, with two changes: it reads "one customer **email**", and newsletters or adverts count as `other`. The user message is built from the `Read the email` node:
+
+```
+From: {{ fromName }} <{{ fromEmail }}>
+Subject: {{ subject }}
+Email: {{ first 1,500 characters of the plain-text body }}
+```
+
+### Test emails for the live demo (send them from your phone)
+
+| Subject | Body | Expected |
+|---|---|---|
+| طلبيتي متأخرة | صار إلي أسبوع بستنى طلبية رقم 4821 وما حدا بيرد. بدي أرجع مصاري اليوم وإلا رح ألغي كل طلباتي. | complaint · high · row, star and alert |
+| Order for this week | Hi, please send 2 kg of Turkish coffee with cardamom to our office in Abdoun by Thursday. | order · medium · row only |
+| سؤال | هل المحل فاتح يوم الجمعة؟ وشو أوقات الدوام؟ | question · low · row only |
+| (any newsletter or advert) | | other · low · row only |
+
+The alert email's subject starts with `[AI triage]`. The trigger's search filter `-subject:"[AI triage]"` makes sure the workflow never reads its own alerts.
