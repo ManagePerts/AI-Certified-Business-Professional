@@ -7,11 +7,11 @@
 | الملف | شو بيعمل |
 |---|---|
 | `step1_hello.js` | أبسط API call ممكن: request واحد، بيطبع الـ status code والجواب والـ tokens. (الخطوة 1 بالديمو) |
-| `server.js` | السيرفر: بيعرض صفحة الويب، وعنده endpoint اسمه `POST /api/chat` بيبعث الـ prompt لـ OpenRouter. (الخطوة 2) |
+| `server.js` | السيرفر: بيعرض صفحة الويب، وعنده endpoint اسمه `POST /api/chat` بيبعث الـ prompt لـ OpenRouter (الخطوة 2)، و `POST /api/classify`: الـ API اللي صممناه بالحصة، بياخد نص وبيرجّع category و priority و summary (الخطوة 4) |
 | `env.js` | بيقرأ ملف `.env` (عشان ما نحتاج نثبّت `dotenv`، وبيشتغل على Node 18) |
-| `public/index.html` | صفحة "Prompt Playground": system message، user prompt، model، temperature، وزر يعرض الـ raw JSON |
+| `public/index.html` | صفحة "Prompt Playground": system message، user prompt، model، temperature، وزر يعرض الـ raw JSON. وتحت قسم **Classify** للـ endpoint تبعنا |
 | `.env.example` | نموذج للإعدادات. بننسخه لـ `.env` وبنحط المفتاح فيه |
-| `test/mock_test.js` | تست بدون إنترنت وبدون مفتاح: بيشغّل OpenRouter وهمي وبيفحص 13 حالة |
+| `test/mock_test.js` | تست بدون إنترنت وبدون مفتاح: بيشغّل OpenRouter وهمي وبيفحص 21 حالة |
 | `.gitignore` | بيمنع رفع `.env` على GitHub |
 
 **ما في ولا package للتثبيت.** بس Node 18 أو أحدث (فيه `fetch` جاهز).
@@ -35,7 +35,7 @@
    ```powershell
    npm test
    ```
-   لازم يطلع `All 13 checks passed.`
+   لازم يطلع `All 21 checks passed.`
 
 ## خطوات الديمو بالحصة (Windows / PowerShell)
 
@@ -94,7 +94,24 @@ curl.exe -X POST http://localhost:3000/api/chat -H "Content-Type: application/js
 
 الرسالة: "الصفحة مش سحر. أي برنامج بيقدر يبعث نفس الـ request، وهاد اللي رح يعمله n8n بالحصة 4."
 
-### الخطوة 4: نكسر الأشياء عن قصد (10 دقائق)
+### الخطوة 4: الـ API اللي صممناه: `/api/classify` (5 دقائق)
+
+الـ design card مكتوبة كتعليق فوق الكود بـ `server.js`:
+
+| الجزء | القرار |
+|---|---|
+| Method و Path | `POST /api/classify` |
+| Request | `{ "text": "رسالة العميل" }`، إجباري، أقصى شي 2000 حرف |
+| Success (200) | `{ "category": "complaint|order|question|other", "priority": "high|medium|low", "summary": "..." }` |
+| Errors | `400` النص ناقص أو فاضي أو طويل · `502` الموديل ما التزم بالـ JSON · `401` و `429` من OpenRouter زي ما هم |
+
+```powershell
+Invoke-RestMethod -Uri http://localhost:3000/api/classify -Method Post -ContentType "application/json" -Body '{"text":"My order is 3 days late and I want a refund"}'
+```
+
+أو من الصفحة: قسم **Our own endpoint**، اختار عينة واضغط **Classify**. بوضع MOCK الجواب بيجي من قواعد كلمات بسيطة (مكتوب عليه `(MOCK)`)، مش من موديل.
+
+### الخطوة 5: نكسر الأشياء عن قصد (5 دقائق)
 
 | جرّب | النتيجة المتوقعة | الدرس |
 |---|---|---|

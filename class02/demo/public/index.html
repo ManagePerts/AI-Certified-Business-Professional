@@ -27,6 +27,13 @@
   .pill.bad { background:#fde2e2; }
   #reply { white-space: pre-wrap; background: var(--surface); border-radius: 10px; padding: 16px; min-height: 80px; }
   details { margin-top: 14px; }
+  .classify { margin-top: 40px; border-top: 3px solid var(--orange); padding-top: 18px; }
+  h2 { font-family: "Times New Roman", serif; font-size: 26px; margin: 0 0 4px; }
+  #classifyBtn { background: var(--orange); color:#fff; font-weight:700; margin-top:12px; padding:12px 26px; }
+  #classifyBtn:disabled { opacity:.5; cursor:wait; }
+  .labels { display:flex; gap:10px; flex-wrap:wrap; margin-top: 14px; }
+  .label { border:1px solid var(--line); border-radius:10px; padding:10px 14px; min-width: 140px; }
+  .label b { display:block; font-size: 13px; color: var(--body); font-weight: 600; }
   pre { background:#1e1e1e; color:#e6e6e6; padding:14px; border-radius:10px; overflow:auto; font-size:13px; max-height: 360px; }
 </style>
 </head>
@@ -70,6 +77,25 @@
     <p><strong>Response from our server</strong></p>
     <pre id="rawRes">{}</pre>
   </details>
+
+  <section class="classify">
+    <h2>Our own endpoint: POST /api/classify</h2>
+    <p class="sub">We designed this API first (input <code>{ "text" }</code>, output <code>{ category, priority, summary }</code>), then built it in server.js.</p>
+    <div class="presets">
+      <button class="preset" data-sample="My order arrived 3 days late and the cups were broken. I want a refund today!">Sample: complaint (EN)</button>
+      <button class="preset" data-sample="بدي أطلب 2 كيلو قهوة تركي مع هيل، توصيل على عبدون">Sample: order (AR)</button>
+      <button class="preset" data-sample="شو أوقات الدوام يوم الجمعة؟">Sample: question (AR)</button>
+    </div>
+    <label for="ctext">Customer message</label>
+    <textarea id="ctext" placeholder="Paste one customer message"></textarea>
+    <button id="classifyBtn">Classify</button>
+    <div class="meta" id="cmeta"></div>
+    <div class="labels" id="clabels"></div>
+    <details>
+      <summary>Show the raw JSON</summary>
+      <pre id="craw">{}</pre>
+    </details>
+  </section>
 </main>
 
 <script>
@@ -108,7 +134,7 @@ Message: "I was charged twice for the same order." ->`,
 
 const $ = (id) => document.getElementById(id);
 
-document.querySelectorAll(".preset").forEach((btn) => {
+document.querySelectorAll(".preset[data-preset]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const p = PRESETS[btn.dataset.preset];
     $("system").value = p.system;
@@ -155,6 +181,39 @@ $("send").addEventListener("click", async () => {
     $("reply").textContent = "Could not reach the server. Is node server.js still running?";
   } finally {
     $("send").disabled = false;
+  }
+});
+
+// ---- Our own endpoint -------------------------------------------------------
+document.querySelectorAll(".preset[data-sample]").forEach((btn) => {
+  btn.addEventListener("click", () => { $("ctext").value = btn.dataset.sample; });
+});
+
+function labelBox(name, value) {
+  const d = document.createElement("div");
+  d.className = "label";
+  const b = document.createElement("b");
+  b.textContent = name;
+  d.append(b, document.createTextNode(value));
+  return d;
+}
+
+$("classifyBtn").addEventListener("click", async () => {
+  const body = { text: $("ctext").value };
+  $("cmeta").innerHTML = ""; $("clabels").innerHTML = "";
+  $("classifyBtn").disabled = true;
+  try {
+    const res = await fetch("/api/classify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await res.json();
+    $("craw").textContent = "POST /api/classify\n" + JSON.stringify(body, null, 2) + "\n\nStatus " + res.status + "\n" + JSON.stringify(data, null, 2);
+    $("cmeta").append(pill("Status " + res.status, !res.ok));
+    if (data.ms) $("cmeta").append(pill(data.ms + " ms"));
+    if (!res.ok) { $("clabels").append(labelBox("Error", data.error)); return; }
+    $("clabels").append(labelBox("Category", data.category), labelBox("Priority", data.priority), labelBox("Summary", data.summary));
+  } catch (err) {
+    $("clabels").append(labelBox("Error", "Could not reach the server. Is node server.js still running?"));
+  } finally {
+    $("classifyBtn").disabled = false;
   }
 });
 </script>

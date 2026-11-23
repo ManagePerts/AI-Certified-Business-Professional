@@ -1,0 +1,422 @@
+{
+  "name": "Session 04 · AI email triage (Gmail Trigger)",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "-subject:\"[AI triage]\"",
+          "readStatus": "unread"
+        },
+        "options": {}
+      },
+      "id": "9f978343-ade1-420a-aebd-567a6b8a4b22",
+      "name": "Gmail Trigger: new email",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Pick the parts of the email the AI needs. Works with both Gmail Trigger formats.\nconst j = $json;\nconst fromText = j.from?.text || j.From || '';\nconst fromEmail = j.from?.value?.[0]?.address || (fromText.match(/<([^>]+)>/) || [])[1] || fromText;\nconst fromName = j.from?.value?.[0]?.name || fromText.replace(/<[^>]+>/, '').trim() || fromEmail;\nconst subject = j.subject || j.Subject || '(no subject)';\nlet body = j.text || j.snippet || '';\nbody = String(body).replace(/\\s+/g, ' ').trim().slice(0, 1500);   // keep it short: fewer tokens\n\nreturn {\n  json: {\n    messageId: j.id,\n    fromName,\n    fromEmail,\n    subject,\n    body,\n  },\n};"
+      },
+      "id": "9ceca54a-612c-4b89-869a-40aced9243a2",
+      "name": "Read the email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "761f92c6-13c0-4901-b408-fe6ca3edb8c6",
+              "name": "model",
+              "value": "openai/gpt-4o-mini",
+              "type": "string"
+            },
+            {
+              "id": "84159661-d4ce-42d2-86ae-e2b5f24d5ae6",
+              "name": "aiBaseUrl",
+              "value": "https://openrouter.ai/api/v1",
+              "type": "string"
+            },
+            {
+              "id": "a6fcd326-ad10-471c-a05e-4c2a8bc16a23",
+              "name": "sheetId",
+              "value": "PASTE_YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "36e23e63-b745-45c4-8169-39aeb53f212e",
+              "name": "alertEmail",
+              "value": "PASTE_YOUR_EMAIL_FOR_ALERTS",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "2a7d1719-7309-4e52-800a-56743b632b64",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.aiBaseUrl }}/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Title",
+              "value": "n8n class demo"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $json.model,\n  temperature: 0,\n  max_tokens: 200,\n  messages: [\n    { role: 'system', content: \"You are a triage assistant for a small online coffee shop in Jordan.\\nRead one customer email and classify it.\\nReply with JSON only. No markdown, no code fences, no extra text.\\nUse exactly these keys:\\n  \\\"category\\\": one of \\\"complaint\\\", \\\"order\\\", \\\"question\\\", \\\"other\\\"\\n  \\\"priority\\\": one of \\\"high\\\", \\\"medium\\\", \\\"low\\\"\\n  \\\"summary\\\": one short sentence (max 20 words) in the same language as the message\\n  \\\"language\\\": \\\"ar\\\" or \\\"en\\\"\\nPriority is \\\"high\\\" when the customer is angry, lost money, threatens to cancel, or has a deadline today.\\nIf the email is empty, a newsletter, an advert or not about the shop, use category \\\"other\\\" and priority \\\"low\\\".\" },\n    { role: 'user', content: 'From: ' + $json.fromName + ' <' + $json.fromEmail + '>\\nSubject: ' + $json.subject + '\\nEmail: ' + $json.body }\n  ]\n}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "fee52b28-b58f-48a7-b2da-94e6b4d8df27",
+      "name": "AI classify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "OpenRouter API key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Turn the AI answer into clean fields. Never fails: anything odd becomes \"other\".\nconst allowedCategory = ['complaint', 'order', 'question', 'other'];\nconst allowedPriority = ['high', 'medium', 'low'];\nconst email = $('Read the email').item.json;\n\nlet ai = {};\nlet note = 'ok';\nif ($json.error) {\n  note = 'AI call failed: ' + (typeof $json.error === 'string' ? $json.error : ($json.error.message || 'unknown error'));\n} else {\n  const raw = $json.choices?.[0]?.message?.content ?? '';\n  const match = raw.match(/\\{[\\s\\S]*\\}/);   // find the JSON even if the model added text or ``` fences\n  try {\n    ai = JSON.parse(match ? match[0] : raw);\n  } catch (e) {\n    note = 'AI answer was not JSON: ' + raw.slice(0, 120);\n  }\n}\n\nconst category = String(ai.category || '').trim().toLowerCase();\nconst priority = String(ai.priority || '').trim().toLowerCase();\n\nreturn {\n  json: {\n    Time: $now.toFormat('yyyy-MM-dd HH:mm'),\n    From: email.fromName + ' <' + email.fromEmail + '>',\n    Subject: email.subject,\n    Category: allowedCategory.includes(category) ? category : 'other',\n    Priority: allowedPriority.includes(priority) ? priority : 'low',\n    Summary: ai.summary || email.subject,\n    Language: ai.language || (/[\\u0600-\\u06FF]/.test(email.body) ? 'ar' : 'en'),\n    MessageId: email.messageId,\n    Note: note,\n  },\n};"
+      },
+      "id": "bc7c37ca-1c63-4c38-a2b1-ab3484422cb4",
+      "name": "Parse AI answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Config').item.json.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Emails",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "4cd8deb1-128e-424e-b6ff-e59de167d210",
+      "name": "Log to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        480
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bb7e21c6-6223-4457-a5cc-51f15f2e857c",
+              "leftValue": "={{ $('Parse AI answer').item.json.Priority }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "high"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3ca7f446-3b8a-4cab-a234-2903945ac6a6",
+      "name": "High priority?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Parse AI answer').item.json.MessageId }}",
+        "labelIds": [
+          "STARRED",
+          "IMPORTANT"
+        ]
+      },
+      "id": "c19aee90-96a4-451c-ade8-bf50f832f322",
+      "name": "Star it in Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        400
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Config').item.json.alertEmail }}",
+        "subject": "=[AI triage] High priority {{ $('Parse AI answer').item.json.Category }}: {{ $('Parse AI answer').item.json.Subject }}",
+        "emailType": "text",
+        "message": "=From: {{ $('Parse AI answer').item.json.From }}\nCategory: {{ $('Parse AI answer').item.json.Category }}\nSummary: {{ $('Parse AI answer').item.json.Summary }}\n\nOpen Gmail: the original email is starred.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "b85b7073-dcd6-4fea-99e6-485b3b59a211",
+      "name": "Alert me by email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        960,
+        400
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "4df65352-f6ac-4b79-ad77-575a9512f94c",
+      "name": "Normal priority, no alert",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        720,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Setup before you run\n1. **Gmail Trigger** and the two Gmail nodes: credential `Gmail account` (Google OAuth, see class04_install_guide, Gmail section)\n2. **Config**: paste your Google Sheet ID and the email that gets alerts\n3. **AI classify**: credential `OpenRouter API key` (Header Auth, Name `Authorization`, Value `Bearer sk-or-...`)\n4. **Log to Google Sheets**: credential `Google Sheets account`; tab `Emails` with header row\n`Time | From | Subject | Category | Priority | Summary | Language | MessageId | Note`\n\nTest: send yourself an email, then click **Fetch Test Event** on the trigger.\nLive: **Publish**. n8n checks Gmail every minute. No public URL needed: n8n asks Gmail, Gmail never calls n8n.",
+        "width": 620,
+        "height": 420
+      },
+      "id": "c5edb935-d0b8-44c6-8f26-dfe9fa9685c5",
+      "name": "Sticky: setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Why the filter on the trigger?\nThe alert email lands in your own inbox. The search `-subject:\"[AI triage]\"` stops the workflow from reading its own alerts in a loop.\n\n### Error handling\n- **AI classify**: retry 3x, then falls back to `other`\n- **Sheets** and **Star** continue on error so the alert still goes out",
+        "width": 440,
+        "height": 420,
+        "color": 3
+      },
+      "id": "40ce1dbf-5aae-47fc-9dce-43b469486e1d",
+      "name": "Sticky: notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        600,
+        -300
+      ]
+    }
+  ],
+  "connections": {
+    "Gmail Trigger: new email": {
+      "main": [
+        [
+          {
+            "node": "Read the email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the email": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "AI classify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI classify": {
+      "main": [
+        [
+          {
+            "node": "Parse AI answer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse AI answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI answer": {
+      "main": [
+        [
+          {
+            "node": "Log to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "High priority?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High priority?": {
+      "main": [
+        [
+          {
+            "node": "Star it in Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Normal priority, no alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Star it in Gmail": {
+      "main": [
+        [
+          {
+            "node": "Alert me by email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

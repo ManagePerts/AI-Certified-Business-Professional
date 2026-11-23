@@ -15,7 +15,7 @@
   - [ ] `openrouter/free` لسا موجود؟
   - [ ] اكتب **موديلين احتياط** آخرهم `:free`: ________________ و ________________
 - [ ] افتح https://openrouter.ai/docs/api-reference/limits وتأكد من الحدود (لحد 16 نوفمبر 2026: 20 request بالدقيقة، 50 باليوم، 1000 باليوم بعد شراء 10 credits). إذا تغيّرت، عدّل سلايد 32.
-- [ ] `npm test` ← `All 13 checks passed.`
+- [ ] `npm test` ← `All 21 checks passed.`
 - [ ] `node step1_hello.js` مع النت ← `Status code: 200`.
 - [ ] `node server.js` ← جرّب الـ 3 presets بالمتصفح.
 - [ ] جرّب `Invoke-RestMethod` من PowerShell ثاني.
