@@ -16,6 +16,8 @@ from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE, MSO_CONNECTOR
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR, MSO_AUTO_SIZE
 from pptx.util import Inches, Pt
+from pptx.chart.data import CategoryChartData
+from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION, XL_LABEL_POSITION
 from pptx.oxml.ns import qn
 from lxml import etree
 
@@ -475,6 +477,69 @@ class Deck:
             s.notes_slide.notes_text_frame.text = nt
         return s
 
+    def chart(self, d):
+        """Native (editable) column chart: up to 3 series over 3-10 categories.
+        Series colours follow the brand: orange, ink, light orange."""
+        s = self.new(); self.title(s, d["title"])
+        cats = [str(c) for c in d.get("categories", [])]
+        series = d.get("series", [])[:3]
+        if not 3 <= len(cats) <= 10:
+            warn(f"chart: use 3-10 categories (got {len(cats)})")
+        y = BODY_TOP
+        if d.get("lead"):
+            text(s, M_L, y - 0.2, C_W, 0.8, rich(d["lead"]), size="body_sm", color="ink",
+                 name="Lead")
+            y += 0.7
+        bottom = BODY_BOTTOM - (0.6 if d.get("caption") else 0)
+        cd = CategoryChartData()
+        cd.categories = cats
+        for sr in series:
+            cd.add_series(sr["name"], [float(v) for v in sr["values"]])
+        gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(M_L), Inches(y),
+                                Inches(C_W), Inches(bottom - y), cd)
+        gf.name = "Chart"
+        ch = gf.chart
+        ch.font.name = FONT["num"]; ch.font.size = Pt(16); ch.font.color.rgb = rgb("body")
+        ch.has_legend = len(series) > 1
+        if ch.has_legend:
+            ch.legend.position = XL_LEGEND_POSITION.TOP
+            ch.legend.include_in_layout = False
+            ch.legend.font.size = Pt(18); ch.legend.font.color.rgb = rgb("ink")
+        plot = ch.plots[0]
+        plot.gap_width = 60; plot.overlap = -10
+        plot.has_data_labels = True
+        dl = plot.data_labels
+        dl.number_format = d.get("number_format", "0"); dl.number_format_is_linked = False
+        dl.position = XL_LABEL_POSITION.OUTSIDE_END
+        dl.font.size = Pt(16); dl.font.bold = True; dl.font.color.rgb = rgb("ink")
+        for sr, col in zip(plot.series, ("orange", "ink", "orange_lt")):
+            sr.format.fill.solid(); sr.format.fill.fore_color.rgb = rgb(col)
+            sr.format.line.fill.background()
+        va = ch.value_axis
+        va.minimum_scale = d.get("min", 0)
+        if d.get("max") is not None:
+            va.maximum_scale = d["max"]
+        if d.get("step"):
+            va.major_unit = d["step"]
+        va.has_major_gridlines = True
+        va.major_gridlines.format.line.color.rgb = rgb("line")
+        va.major_gridlines.format.line.width = Pt(0.75)
+        va.format.line.fill.background()
+        va.tick_labels.font.size = Pt(14)
+        if d.get("axis_title"):
+            va.has_title = True
+            va.axis_title.text_frame.text = d["axis_title"]
+            r = va.axis_title.text_frame.paragraphs[0].runs[0]
+            r.font.size = Pt(14); r.font.bold = False; r.font.color.rgb = rgb("body")
+            r.font.name = FONT["num"]
+        ca = ch.category_axis
+        ca.format.line.color.rgb = rgb("line")
+        ca.tick_labels.font.size = Pt(16); ca.tick_labels.font.color.rgb = rgb("ink")
+        if d.get("caption"):
+            text(s, M_L, BODY_BOTTOM - 0.5, C_W, 0.5, rich(d["caption"]), size=16, color="body",
+                 italic=True, name="Caption")
+        self.notes(s, d); return s
+
     def closing(self, d):
         s = self.new(footer=False)
         text(s, M_L, 3.65, 16.35, 1.77, d.get("title", "THANK YOU"), font="head",
@@ -487,7 +552,7 @@ class Deck:
 
 
 TYPES = ["cover", "trainer", "agenda", "objectives", "section", "content", "two_column",
-         "image_text", "cards", "stats", "process", "quote", "table", "activity", "quiz",
+         "image_text", "cards", "stats", "process", "quote", "table", "chart", "activity", "quiz",
          "takeaways", "closing"]
 
 

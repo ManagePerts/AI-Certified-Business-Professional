@@ -89,6 +89,7 @@ Each type is one `type:` entry in the outline. Limits are enforced as warnings b
 | `process` | New | Sequence / framework | `title`, `steps[]{heading, text}` | 3–5 steps |
 | `quote` | New | Quote or principle | `quote`, `attribution` | ≤ 25 words |
 | `table` | New | Structured comparison | `title`, `header[]`, `rows[][]` | ≤ 6 rows, ≤ 4 columns |
+| `chart` | New | Column chart (native, editable in PowerPoint) | `title`, `lead`, `categories[]`, `series[]{name, values[]}`, `min`, `max`, `step`, `caption` | 3–10 categories, ≤ 3 series (orange, ink, light orange). Use `\n` in a category for two-line labels |
 | `activity` | New | Student task / exercise | `label`, `title`, `goal`, `steps[]`, `time`, `format`, `deliverable`, `tools` | ≤ 5 steps |
 | `quiz` | New | Knowledge check | `question`, `options[4]`, `answer`, `explanation` | Answer goes in speaker notes only |
 | `takeaways` | New | Recap | `items[]` | ≤ 4 recommended |
