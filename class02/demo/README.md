@@ -6,12 +6,13 @@
 
 | الملف | شو بيعمل |
 |---|---|
+| `step0_locked_door.js` | **الباب المقفول:** بيطرق على بابين من OpenRouter. باب مفتوح (`/models`) بيجاوب بدون مفتاح، وباب مقفول (`/key`) بيجربه 3 مرات: بدون مفتاح ← 401، مفتاح غلط ← 401، مفتاحك ← 200. ما بيطبع المفتاح أبداً وما بيصرف ولا credit. (Module 2، دقيقة 1:33) |
 | `step1_hello.js` | أبسط API call ممكن: request واحد، بيطبع الـ status code والجواب والـ tokens. (الخطوة 1 بالديمو) |
 | `server.js` | السيرفر: بيعرض صفحة الويب، وعنده endpoint اسمه `POST /api/chat` بيبعث الـ prompt لـ OpenRouter (الخطوة 2)، و `POST /api/classify`: الـ API اللي صممناه بالحصة، بياخد نص وبيرجّع category و priority و summary (الخطوة 4) |
 | `env.js` | بيقرأ ملف `.env` (عشان ما نحتاج نثبّت `dotenv`، وبيشتغل على Node 18) |
 | `public/index.html` | صفحة "Prompt Playground": system message، user prompt، model، temperature، وزر يعرض الـ raw JSON. وتحت قسم **Classify** للـ endpoint تبعنا |
 | `.env.example` | نموذج للإعدادات. بننسخه لـ `.env` وبنحط المفتاح فيه |
-| `test/mock_test.js` | تست بدون إنترنت وبدون مفتاح: بيشغّل OpenRouter وهمي وبيفحص 21 حالة |
+| `test/mock_test.js` | تست بدون إنترنت وبدون مفتاح: بيشغّل OpenRouter وهمي وبيفحص 23 حالة |
 | `.gitignore` | بيمنع رفع `.env` على GitHub |
 
 **ما في ولا package للتثبيت.** بس Node 18 أو أحدث (فيه `fetch` جاهز).
@@ -35,7 +36,7 @@
    ```powershell
    npm test
    ```
-   لازم يطلع `All 21 checks passed.`
+   لازم يطلع `All 23 checks passed.`
 
 ## خطوات الديمو بالحصة (Windows / PowerShell)
 
