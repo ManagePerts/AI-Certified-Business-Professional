@@ -1,6 +1,6 @@
 # الجلسة 2: سكربت الديمو الحي
 
-**سيرفر JavaScript بسيط بيبعث prompt لـ OpenRouter** · من 2:10 لـ 2:50 (40 دقيقة) + 10 دقائق واجب وختام · سلايد 39 لـ 45
+**سيرفر JavaScript بسيط بيبعث prompt لـ OpenRouter** · من 2:10 لـ 2:50 (40 دقيقة) + 10 دقائق واجب وختام · سلايد 44 لـ 52
 
 **الهدف:** كل طالب يشوف بعينه الرحلة كاملة: المتصفح ← السيرفر تبعنا ← OpenRouter ← الموديل، ويفهم إنه الـ API key ما بيطلع من السيرفر أبداً. بعدين نشوف الـ endpoint اللي **صممناه إحنا** قبل البريك (`/api/classify`) شغّال بالكود. وبالآخر كل واحد يشغّلها على جهازه.
 
@@ -12,7 +12,7 @@
 - [ ] اعمل **API key** على OpenRouter باسم `class02-trainer`، وحط له **credit limit** صغير.
 - [ ] افتح https://openrouter.ai/collections/free-models وتأكد إنه `openrouter/free` لسا موجود. اختار **موديلين احتياط** آخرهم `:free` واكتبهم على ورقة (بتحتاجهم إذا صار 429 أو 503).
 - [ ] بمجلد `demo`: `copy .env.example .env` وحط المفتاح.
-- [ ] شغّل `npm test` ← لازم `All 21 checks passed.`
+- [ ] شغّل `npm test` ← لازم `All 23 checks passed.`
 - [ ] جرّب `/api/classify` بالعينات الثلاث بالصفحة مع موديل حقيقي، وتأكد إنه بيرجع labels صح. إذا الموديل المجاني بيرجع 502 كثير (ما بيلتزم بالـ JSON)، اختار موديل `:free` ثاني والتزم فيه.
 - [ ] شغّل `node step1_hello.js` مرة وحدة مع النت الحقيقي وتأكد إنه بيرجع `Status code: 200`.
 - [ ] جهّز نسخة من مجلد `demo` **بدون ملف `.env`** (zip أو USB أو رابط Drive) عشان توزعها بالبريك الثاني.
@@ -24,6 +24,56 @@
 - المتصفح Zoom 150%.
 - **ما تفتح ملف `.env` على البروجكتر أبداً.** إذا بدك تشرحه، افتح `.env.example`.
 - الطلاب: كل واحد عمل مفتاح OpenRouter وحفظه بمكان خاص (Notes على الجوال مثلاً، مش بالجروب).
+
+## قبل الديمو: الباب المفتوح والباب المقفول (بالـ Module 2، سلايد 24 و 31)
+
+هاد جزء صغير بنص الحصة، **قبل** ما الطلاب يعملوا مفاتيح. الهدف: يشوفوا بعينهم إنه الـ API بيرفض يجاوب بدون مفتاح، وإنه المفتاح هو الإشي الوحيد اللي بيتغيّر.
+
+**أ) بالمتصفح، بدون كود (1:17 لـ 1:22) · سلايد 24**
+
+1. افتح نافذة **Incognito / InPrivate** (`Ctrl` + `Shift` + `N`) عشان ما تكون مسجّل دخول على OpenRouter.
+2. اكتب: `openrouter.ai/api/v1/models` ← نص طويل (JSON) فيه كل الموديلات. "هاد باب مفتوح. أي حدا بيقدر يسأل."
+3. اكتب: `openrouter.ai/api/v1/key` ← بيطلع:
+
+```
+{"error":{"message":"No cookie auth credentials found","code":401}}
+```
+
+4. "نفس الشركة، نفس المتصفح، باب ثاني. السيرفر سألنا: مين إنتو؟ وما كان معنا مفتاح، فرفض. 401 يعني: ما بعرفك."
+
+**ب) نفس الباب 3 مرات (1:33 لـ 1:38) · سلايد 31**
+
+```powershell
+cd "C:\Users\X1\Desktop\Claude\AI Course\classes\class02\demo"
+node step0_locked_door.js
+```
+
+**الناتج المتوقع (العدد والأرقام بتختلف):**
+
+```
+=== 1. Open door: list of models, no key ===
+Status  : 200
+Answer  : 350 models. Public information.
+
+=== 2. Locked door: no key ===
+Status  : 401
+Answer  : No cookie auth credentials found
+
+=== 3. Locked door: wrong key (one letter changed) ===
+Status  : 401
+Answer  : User not found.
+
+=== 4. Locked door: your key ===
+Status  : 200
+Answer  : door open. Free tier: true. Credits used: 0. Credit limit: 2.
+
+Same door, same request. Only the key in the header changed.
+```
+
+**شو تحكي:** "نفس الطلب بالزبط، 3 مرات. الإشي الوحيد اللي تغيّر هو الكرت اللي معنا، زي كرت الفندق. بدون كرت: الباب ما بيفتح. كرت غلط: الباب ما بيعرفه. كرتك: بيفتح وبيعرف حسابك."
+
+- السكربت **ما بيطبع المفتاح** وما بيسأل الموديل، يعني ما بيصرف ولا credit. آمن على البروجكتر.
+- إذا ما في Node أو نت: اعرض سلايد 31 بس، فيه نفس النتيجة.
 
 ## الخطوة 1: أول API call بالـ terminal (2:10 لـ 2:17)
 
@@ -67,7 +117,7 @@ API key loaded:  yes (sk-or-v1-...)
 
 > انتبه: السطر الأخير بيعرض أول 9 حروف بس (`sk-or-v1-`)، وهاد آمن لأنه نفس البداية عند الكل.
 
-افتح http://localhost:3000 واعرض سلايد 40 (Four hops). **شو تحكي:** "ليش ما حطينا المفتاح بصفحة الـ HTML مباشرة؟ لأنه أي حدا بيعمل View Source بيشوفه. السيرفر هو الوحيد اللي بيعرف المفتاح."
+افتح http://localhost:3000 واعرض سلايد 45 (Four hops). **شو تحكي:** "ليش ما حطينا المفتاح بصفحة الـ HTML مباشرة؟ لأنه أي حدا بيعمل View Source بيشوفه. السيرفر هو الوحيد اللي بيعرف المفتاح."
 
 1. **Load: weak prompt** ← **Send to model**. اقرأ الجواب بصوت عالي. "مين بيبعث هاد لعميل؟"
 2. **Load: structured prompt** ← **Send**. قارن: رقم الطلبية، السبب، الخصم، الطول، اللهجة.
@@ -87,11 +137,11 @@ Invoke-RestMethod -Uri http://localhost:3000/api/chat -Method Post -ContentType 
 
 **شو تحكي:** "الصفحة مش سحر. أي برنامج بيعرف يبعث نفس الـ request: PowerShell، Excel، تطبيق موبايل، أو n8n بالحصة 4."
 
-## الخطوة 4: الـ endpoint اللي صممناه: `/api/classify` (2:26 لـ 2:31) · سلايد 43
+## الخطوة 4: الـ endpoint اللي صممناه: `/api/classify` (2:26 لـ 2:31) · سلايد 50
 
 **الفكرة:** قبل البريك كتبنا design card على الورق. هلأ بنشوف نفس الـ card صارت كود.
 
-1. افتح `server.js` وانزل لتعليق **"Our own endpoint: POST /api/classify"**. اقرأ الـ contract بصوت عالي: Request، Success، Errors. "شايفين؟ نفس الكرت اللي على السلايد 36، مكتوب فوق الكود."
+1. افتح `server.js` وانزل لتعليق **"Our own endpoint: POST /api/classify"**. اقرأ الـ contract بصوت عالي: Request، Success، Errors. "شايفين؟ نفس الكرت اللي على السلايد 41، مكتوب فوق الكود."
 2. أشّر على 3 أشياء بالكود بدون ما تشرح syntax:
    - **فحص الـ input:** نص فاضي أو أطول من 2000 حرف ← 400 قبل ما نصرف أي token.
    - **الـ prompt مخفي ورا الباب:** نفس الـ few-shot من الموديول 1، و `temperature: 0`.
@@ -120,7 +170,7 @@ Invoke-RestMethod -Uri http://localhost:3000/api/classify -Method Post -ContentT
 
 **مهم:** بعد كل تجربة رجّع الإعداد الصح وتأكد إنه بيرجع 200.
 
-## الخطوة 6: الطلاب بيشغّلوها (2:35 لـ 2:50) · سلايد 45
+## الخطوة 6: الطلاب بيشغّلوها (2:35 لـ 2:50) · سلايد 52
 
 1. وزّع مجلد الديمو (بدون `.env`).
 2. كل طالب: `copy .env.example .env` ← `notepad .env` ← يحط مفتاحه ← يحفظ.
@@ -145,7 +195,7 @@ Invoke-RestMethod -Uri http://localhost:3000/api/classify -Method Post -ContentT
 | `openrouter/free` اختفى أو تغيّر | حط موديل `:free` من القائمة بـ `.env` مكان `OPENROUTER_MODEL` |
 | 429 على مفتاحك | الحد 50 request باليوم للحساب المجاني اللي ما اشترى رصيد. بلّش الديمو بمفتاح حساب جديد، أو اشتري 10 credits مرة وحدة عشان يصير الحد 1000 |
 
-## الواجب والختام (2:50 لـ 3:00) · سلايد 46 لـ 48
+## الواجب والختام (2:50 لـ 3:00) · سلايد 53 لـ 55
 
 - اعرض سلايد الواجب ووزّع `class02_homework`. ذكّرهم إنه فيه **بونص 2**: design card للـ endpoint اللي كتبوه بالـ Activity 2.
 - ارجع لسلايد الأهداف: رفع إيد على كل هدف.

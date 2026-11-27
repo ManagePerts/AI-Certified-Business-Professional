@@ -1,0 +1,490 @@
+# Session 02 outline: Prompts, APIs and OpenRouter (3 hours, breaks at 0:55 and 2:00)
+# v3 (2026-11-23): added module 4 "Design your own API" and the /api/classify demo step. v2 is in archive/v2_before_api_design/.
+# v2 (2026-11-16): aligned to the 8-session plan. Old 7-class version is in archive/.
+# Build: python /mnt/project-files/slide-design-system/build_deck.py class02.yaml -o class02.pptx
+# Companion files: class02_demo_script, class02_prompt_examples, class02_homework, class02_prep_checklist (.md + .pdf), demo/ (code)
+meta:
+  course: AI and Automation Course
+  footer: "AI and Automation Course  ·  Session 02"
+
+slides:
+  # ---------------- Opening ----------------
+  - type: cover
+    title: "AI and\nAutomation"
+    subtitle: "Session 02 · Prompts, APIs and OpenRouter"
+    date: "[Date] · 3 hours"
+    notes: "Before start: laptop on power, Node server tested (npm test passes), .env has your key, browser tabs open on openrouter.ai and http://localhost:3000. Ask arrivals to check Node is installed: node -v."
+
+  - type: agenda
+    items:
+      - "0:00 Recap of Session 1: three quick questions"
+      - "0:10 Anatomy of a prompt: role, context, task, constraints, format"
+      - "1:05 What an API is, and OpenRouter: one API, many models"
+      - "1:47 Design your own API: a design card for /api/classify"
+      - "2:10 Live demo: build it in Node.js and call it"
+      - "2:50 Homework: three versions of the same prompt"
+    notes: "Breaks at 0:55 to 1:05 and 2:00 to 2:10. Today goes from words (prompts) to code (API). Nobody needs to be a programmer: we read code together, we do not write it from scratch."
+
+  - type: objectives
+    intro: "By the end of this session you will be able to:"
+    items:
+      - "Write a **structured prompt** with the five parts"
+      - "Choose between **zero-shot and few-shot** prompting for a task"
+      - "Explain and **design an API**: endpoint, JSON request and response, status codes"
+      - "Run a **Node server** that calls a model, key kept safe"
+    notes: "Read them out. Come back to this slide at 2:55 for a show of hands on each line."
+
+  # ---------------- Recap 0:00-0:10 ----------------
+  - type: section
+    number: 0
+    title: Recap of Session 1
+    description: Three questions, 10 minutes. Answer out loud.
+    notes: "0:00 to 0:10. Ask each question, give 30 seconds to think, take 2 answers, then reveal. Keep it light: wrong answers are welcome."
+
+  - type: quiz
+    question: What is a token?
+    options:
+      - A password that unlocks the model
+      - A small piece of text the model reads and writes, often part of a word
+      - One full sentence
+      - A unit of money you pay per question
+    answer: B
+    explanation: "Models read and write tokens, not words. Roughly 3 to 4 English characters per token; Arabic often uses more tokens per word. Today you will see token counts in the API response (usage)."
+    notes: "Answer B. Link forward: in the demo the response tells us exactly how many tokens went in and out."
+
+  - type: quiz
+    question: "The model gives a confident answer about a law that does not exist. What is this called?"
+    options:
+      - A bug in the internet connection
+      - Training
+      - A hallucination
+      - A rate limit
+    answer: C
+    explanation: "A hallucination is a fluent, confident answer that is wrong or invented. Good context and clear constraints in the prompt reduce it; checking sources is still your job."
+    notes: "Answer C. Link forward: a structured prompt with context and the rule 'say I don't know if you are not sure' lowers hallucinations."
+
+  - type: two_column
+    title: Training builds the model, inference uses it
+    columns:
+      - heading: Training
+        points: ["Happens once, before release", "Learns patterns from huge amounts of text", "Costs months and millions", "Knowledge stops at a cut-off date"]
+      - heading: Inference
+        points: ["Happens every time you ask", "Uses the trained model to predict an answer", "Takes seconds, costs per token", "This is what an API call does"]
+    notes: "Ask first: 'What is the difference between training and inference?' Then show this slide. Key line: every API call today is inference. We never train anything in this course. 0:10 move on."
+
+  # ---------------- Module 1: Prompts 0:10-0:55 ----------------
+  - type: section
+    number: 1
+    title: Anatomy of a prompt
+    description: Brief the model like a smart new colleague on day one.
+    notes: "0:10 to 0:55, 45 minutes. Teaching 25 minutes, activity 15 minutes, quiz 5 minutes."
+
+  - type: quote
+    quote: "If a smart new colleague would need to ask you questions before starting, the model needs those answers in the prompt."
+    attribution: "The new-colleague test"
+    notes: "The model cannot see your company, your customer or your intent. Whatever is not in the prompt does not exist for it. This is also why Session 1 hallucinations happened."
+
+  - type: process
+    title: Five parts of a structured prompt
+    steps:
+      - {heading: Role, text: "Who the model acts as: 'You are a customer service lead'"}
+      - {heading: Context, text: "Background: who, what happened, why it matters"}
+      - {heading: Task, text: "One clear action verb: write, summarise, classify"}
+      - {heading: Constraints, text: "Rules: length, tone, language, what to avoid"}
+      - {heading: Output format, text: "Shape of the answer: table, bullets, JSON"}
+    notes: "Walk left to right. Memory hook: R-C-T-C-O. Not every prompt needs all five. A quick question needs task plus context. A prompt you reuse every week, or send through an API, needs all five."
+
+  - type: table
+    title: Each part answers one question the model would ask
+    header: [Part, "The model's question", Example]
+    rows:
+      - [Role, "Who am I here?", "You are an HR officer at a Jordanian bank"]
+      - [Context, "What is going on?", "New staff join on Sunday; half work remotely"]
+      - [Task, "What do you want?", "Write a welcome email"]
+      - [Constraints, "What are the rules?", "Under 150 words, formal Arabic, no jargon"]
+      - [Output format, "What should it look like?", "Subject line, then 3 short paragraphs"]
+    notes: "Read one row, then ask the room to write the five parts for 'a reminder to pay an invoice'. Take 2 answers out loud."
+
+  - type: two_column
+    title: Same request, very different results
+    columns:
+      - heading: Weak prompt
+        points: ["\"write a message to a customer about a late order\"", "No role, no facts, no tone", "Model invents the order details", "You rewrite it yourself"]
+      - heading: Structured prompt
+        points: ["**Role:** customer service agent, coffee shop in Amman", "**Context:** order #4821, 3 days late, Aqaba port", "**Constraints:** Jordanian dialect, under 60 words, 10% off", "**Format:** message text only, ready to send"]
+    notes: "Run both live in any chat tool (or wait for the demo, where the same two prompts are preset buttons). Ask: 'Which one would you send to a real customer without editing?' Full texts are in class02_prompt_examples."
+
+  - type: cards
+    title: Zero-shot or few-shot
+    cards:
+      - heading: Zero-shot
+        marker: "0"
+        text: "Instructions only, no examples. Fast; fine for common tasks like summaries and emails."
+      - heading: One-shot
+        marker: "1"
+        text: "One example of the output you want. Good for matching a style or a template."
+      - heading: Few-shot
+        marker: "3"
+        text: "Two to five examples. Best for classification, fixed formats and consistent labels."
+    notes: "Rule of thumb: start zero-shot. If the output style or labels keep drifting, add examples. Examples beat long explanations."
+
+  - type: content
+    title: A few-shot prompt shows the pattern instead of describing it
+    lead: "Classify each message as Complaint, Question or Praise. Reply with the label only."
+    bullets:
+      - "\"My order arrived broken.\" → **Complaint**"
+      - "\"Do you deliver to Irbid?\" → **Question**"
+      - "\"Best coffee I have had this year!\" → **Praise**"
+      - "\"I was charged twice for the same order.\" → ?"
+    notes: "Ask the room for the answer (Complaint). The model gets it the same way: it copies the pattern. This exact prompt is the 'few-shot' preset in the demo. In Session 4 we use the same idea in n8n to sort incoming messages."
+
+  - type: table
+    title: Bad and good prompts side by side
+    header: [Task, Weak, Structured]
+    rows:
+      - ["Summarise", "summarise this", "Summarise this email for my manager in 3 bullets: decision needed, deadline, cost"]
+      - ["Social post", "post about our sale", "Role: marketer. 50% off coffee machines, ends Friday. Instagram caption, 40 words, 2 hashtags"]
+      - ["Extract data", "get the info from this invoice", "From the invoice below return JSON: vendor, date, total, currency. Use null if missing"]
+      - ["Explain", "explain APIs", "Explain an API to a shop owner with no tech background, using a restaurant example, in 5 lines"]
+    notes: "Point at what changed in each row: audience, facts, length, format. The JSON row is the bridge to the API part: when a program reads the answer, the format must be exact."
+
+  - type: content
+    title: Five habits that fix most weak prompts
+    lead: Check these before you hit send.
+    bullets:
+      - "**One task per prompt:** split 'research, write and translate' into steps"
+      - "**Give the facts:** names, numbers, dates; never make the model guess"
+      - "**Say what to do,** not only what not to do"
+      - "**Allow 'I don't know':** 'If unsure, say so instead of guessing'"
+      - "**Iterate:** change one thing, compare, keep what works"
+    notes: "Habit 4 links back to hallucinations. Habit 5 is exactly the homework: three versions, each better, with a note on what changed."
+
+  - type: activity
+    label: Activity 1
+    title: Fix three weak prompts
+    goal: Rewrite weak prompts using the five parts, then compare outputs.
+    steps:
+      - "Pick 2 of the 3 weak prompts on the sheet"
+      - "Rewrite each with **role, context, task, constraints, format**"
+      - "Run old and new in any chat tool"
+      - "Write one line: what improved?"
+    time: 15 minutes
+    format: Pairs
+    deliverable: Two before-and-after prompts
+    tools: "Any chat assistant; class02_prompt_examples sheet"
+    notes: "0:35 to 0:50. Weak prompts on the sheet: (1) 'write a job ad', (2) 'make a plan for the meeting', (3) 'reply to this angry customer'. Walk around. At 0:47 ask 2 pairs to read their best rewrite."
+
+  - type: quiz
+    question: "\"Write a product description.\" Which part is most clearly missing?"
+    options:
+      - Task
+      - Context about the product and the audience
+      - A verb
+      - Nothing, it is complete
+    answer: B
+    explanation: "The task is there (write a description). What is missing is context: which product, for whom, where it will appear. Constraints and format are missing too."
+    notes: "Answer B. 0:50 to 0:55. Then break: back at 1:05."
+
+  - type: quote
+    quote: "Break · 10 minutes"
+    attribution: "Back at 1:05. Please check that Node is installed: open PowerShell and type node -v"
+    notes: "0:55 to 1:05. During the break, help anyone whose node -v fails (install LTS from nodejs.org, then open a NEW PowerShell)."
+
+  # ---------------- Module 2: APIs 1:05-1:47 ----------------
+  - type: section
+    number: 2
+    title: What an API is
+    description: How one program asks another program for something.
+    notes: "1:05 to 1:35 API basics (30 minutes), 1:35 to 1:47 OpenRouter (12 minutes), then 1:47 to 2:00 we design our own API."
+
+  - type: process
+    title: An API is the waiter between you and the kitchen
+    steps:
+      - {heading: You (client), text: "Read the menu and decide what you want"}
+      - {heading: Waiter (API), text: "Takes the order in a fixed format"}
+      - {heading: Kitchen (server), text: "Prepares it; you never go inside"}
+      - {heading: Dish (response), text: "Comes back, or the waiter says 'we are out of it'"}
+    notes: "The menu = the documentation. The order format = the request. 'We are out of it' = an error status code. You do not need to know how the kitchen works; you need to know how to order. Ask: 'Where have you used an API today without knowing?' (weather app, payment, maps login)."
+
+  - type: table
+    title: Every API request has four parts
+    header: [Part, What it is, In our demo]
+    rows:
+      - [Method, "The verb: GET reads, POST sends", "POST"]
+      - [URL / endpoint, "The exact address of the service", "https://openrouter.ai/api/v1/chat/completions"]
+      - [Headers, "Extra info: who you are, data type", "Authorization: Bearer sk-or-v1-…"]
+      - [Body, "The data you send, as JSON", "model + messages"]
+    notes: "An endpoint is one door of the API; one API can have many endpoints (/chat/completions, /models, ...). Write the four words on the board: METHOD, URL, HEADERS, BODY."
+
+  - type: image_text
+    title: This is what the request looks like in JavaScript
+    lead: "fetch() sends the request; the key comes from an environment variable."
+    points:
+      - "**POST** to the chat completions endpoint"
+      - "**Authorization** header carries the key"
+      - "**model** in provider/model format"
+      - "**messages:** a list of roles and text"
+    image: images/code_request.png
+    image_label: "Request code"
+    notes: "Do not teach JavaScript syntax. Point at the four parts from the last slide in the code: method, URL, headers, body. Roles: system = standing rules and role; user = the question; assistant = the model's earlier replies."
+
+  - type: content
+    title: JSON is how programs pass data to each other
+    lead: "Keys and values, in curly brackets. Lists in square brackets."
+    bullets:
+      - "**Object:** { \"name\": \"Ahmad\", \"city\": \"Amman\" }"
+      - "**List:** [ \"Irbid\", \"Zarqa\", \"Aqaba\" ]"
+      - "**Text in quotes,** numbers and true/false without"
+      - "One missing comma or quote breaks the whole request"
+    notes: "Show the raw JSON button in the demo later. Ask the model to 'return JSON only' when another program will read its answer."
+
+  - type: image_text
+    title: The response comes back as JSON too
+    lead: "The answer text lives in choices[0].message.content."
+    points:
+      - "**model:** which model actually answered"
+      - "**choices:** the answer (always a list)"
+      - "**finish_reason:** stop, or length if cut off"
+      - "**usage:** tokens in and out, which is what you pay for"
+    image: images/code_response.png
+    image_label: "Response JSON"
+    notes: "Link to Session 1: usage shows prompt_tokens (what we sent) and completion_tokens (what came back). finish_reason 'length' means the answer hit the max token limit."
+
+  - type: table
+    title: Status codes tell you what happened in three digits
+    header: [Code, Meaning, What to do]
+    rows:
+      - ["200", "OK, here is your answer", "Read choices[0].message.content"]
+      - ["400", "Bad request: missing or wrong field", "Check the JSON and the model name"]
+      - ["401", "Wrong or missing API key", "Copy the key again, no spaces"]
+      - ["402", "No credits for a paid model", "Use a free model or add credits"]
+      - ["429", "Too many requests, slow down", "Wait a minute, then retry"]
+      - ["502 / 503", "Model or provider is down", "Switch to another model"]
+    notes: "Codes starting 2 = success, 4 = your side, 5 = their side. Source: OpenRouter errors docs. We will trigger 401 and 400 on purpose in the demo."
+
+  - type: cards
+    title: An API key is a password for programs
+    cards:
+      - heading: What it does
+        text: "Proves who is calling and whose account pays. OpenRouter keys start with sk-or-v1-."
+      - heading: Where it lives
+        text: "In an environment variable or a .env file on the server. Never in code, HTML or chat."
+      - heading: Never share it
+        text: "No screenshots, WhatsApp groups or GitHub. Anyone with the key can spend your credits."
+      - heading: If it leaks
+        text: "Delete it on the Keys page and create a new one. Set a credit limit on each key."
+    notes: "Tell the story: keys pushed to public GitHub get found by bots within minutes. That is why the demo has a .gitignore and why the browser never sees the key."
+
+  - type: image_text
+    title: Environment variables keep the key out of the code
+    lead: "The code asks for the key by name; the value stays on your laptop."
+    points:
+      - "**.env** file holds the secret value"
+      - "**process.env** reads it when the server starts"
+      - "**.gitignore** stops .env being uploaded"
+      - "Share **.env.example** with a fake key instead"
+    image: images/code_env.png
+    image_label: ".env example"
+    notes: "Show .env.example from the demo folder. On Windows the file must be called .env, not .env.txt: turn on File name extensions in File Explorer."
+
+  - type: section
+    number: 3
+    title: OpenRouter
+    description: One API and one key for hundreds of models.
+    notes: "1:35 to 1:47. Keep it general: what OpenRouter is and how a model name looks. No price lists."
+
+  - type: cards
+    title: Why use one API for many models
+    cards:
+      - heading: One key
+        text: "Sign up once instead of opening an account with every AI company."
+      - heading: One format
+        text: "The same request shape for every model. Your code does not change."
+      - heading: Swap with one word
+        text: "Change the model string to compare models or to switch when one is down."
+    notes: "Analogy: OpenRouter is a food delivery app. One app, one account, many restaurants. You change the restaurant by tapping a name, not by installing a new app."
+
+  - type: table
+    title: Models are named provider/model
+    header: [Model string, What it means]
+    rows:
+      - ["openrouter/free", "OpenRouter picks a free model that fits the request"]
+      - ["provider/model-name", "A specific model from a specific company"]
+      - ["provider/model-name:free", "The free variant of that model, with daily limits"]
+    notes: "Show https://openrouter.ai/models and the free collection (openrouter.ai/collections/free-models). Copy one slug with the copy button. Free models change often: check the list on the day."
+
+  - type: stats
+    title: Free models are enough for this course
+    stats:
+      - {value: "20", label: "requests per minute on free models"}
+      - {value: "50", label: "free requests per day for a new account"}
+      - {value: "1000", label: "free requests per day after buying 10 credits once"}
+    source: "OpenRouter docs, API limits page, checked 16 Nov 2026"
+    notes: "Classwork today is about 10 to 20 requests per person, well under 50. If a learner hits 429, switch to another :free model or wait a minute. Re-check these numbers before class."
+
+  - type: quiz
+    question: Where should your OpenRouter API key be stored?
+    options:
+      - In the HTML page so the browser can send it
+      - In a .env file read by the server, listed in .gitignore
+      - In the class WhatsApp group so everyone can use it
+      - Inside the prompt text
+    answer: B
+    explanation: "The key stays on the server in an environment variable. The browser talks to our server, and only the server talks to OpenRouter."
+    notes: "Answer B. 1:45 to 1:47. Now we stop being only users of an API and design one of our own."
+
+  # ---------------- Module 3: Design your own API 1:47-2:00 ----------------
+  - type: section
+    number: 4
+    title: Design your own API
+    description: Decide what goes in and what comes out before writing one line of code.
+    notes: "1:47 to 2:00. Teaching 5 minutes, pairs activity 7 minutes, 1 minute to share. In the demo after the break we build exactly this design in Node.js."
+
+  - type: content
+    title: An API design is a promise to whoever calls it
+    lead: "Write it down first. Then the code, the tests and n8n in Session 4 all follow the same promise."
+    bullets:
+      - "**Method and path:** what action, which door. Example: POST /api/classify"
+      - "**Request:** the JSON the caller must send, and what is required"
+      - "**Response:** the JSON you promise to send back on success"
+      - "**Errors:** which status code for which problem, with a clear message"
+      - "**Behind the door:** the prompt, the model and the settings stay hidden"
+    notes: "1:48 to 1:50. Analogy from the restaurant: the menu is the design. The kitchen can change cooks (models) without changing the menu. That is why the caller never sends a prompt to /api/classify, only text."
+
+  - type: table
+    title: "Design card: POST /api/classify"
+    header: [Part, Our decision]
+    rows:
+      - ["Method and path", "POST /api/classify"]
+      - ["Request body", "{ \"text\": \"the customer message\" }, required, up to 2,000 characters"]
+      - ["Success (200)", "{ \"category\": complaint | order | question | other, \"priority\": high | medium | low, \"summary\" }"]
+      - ["Errors", "400 text missing, empty or too long · 502 the model broke the JSON format · 401, 429 passed through"]
+      - ["Behind the door", "Few-shot prompt from Module 1, temperature 0, JSON only, labels checked in code"]
+    notes: "1:50 to 1:53. Read it row by row. Ask: 'Why 502 and not 200 when the model answers in the wrong format?' Because the caller was promised clean labels; a broken answer is a failure of our server, not of the caller. Ask: 'Why temperature 0?' Same message, same label (Session 1)."
+
+  - type: activity
+    label: Activity 2 · 7 min
+    title: Write a design card for your own endpoint
+    goal: Turn one task from your Session 1 homework into an API someone could call.
+    steps:
+      - "Pick **one task**: summarise, translate, reply, extract, classify"
+      - "Write **method and path**, e.g. POST /api/summarise"
+      - "Write the **request JSON** and the **response JSON**"
+      - "Add **two errors** and their status codes"
+    time: 1:53 to 2:00
+    format: Pairs
+    deliverable: One design card on paper or in Notepad
+    tools: Design card template (class02_homework)
+    notes: "Walk around. Typical mistakes: the request contains the whole prompt (it should contain only the data), no limit on length, no error for empty input. At 1:59 one pair reads theirs. Then break: back at 2:10. During the break: everyone creates an OpenRouter key."
+
+  - type: quote
+    quote: "Break · 10 minutes"
+    attribution: "Back at 2:10. Create your OpenRouter key now: openrouter.ai, Keys, Create API Key"
+    notes: "2:00 to 2:10. Copy the demo folder to learners via USB or a shared link (without your .env)."
+
+  # ---------------- Module 4: Demo 2:10-3:00 ----------------
+  - type: section
+    number: 5
+    title: "Live demo"
+    description: "A small Node.js server that talks to a model. No extra packages; the key stays in an environment variable."
+    notes: "2:10 to 2:50 demo and hands-on, 2:50 to 3:00 homework and close. Follow class02_demo_script."
+
+  - type: process
+    title: Four hops from your browser to the model
+    steps:
+      - {heading: Browser, text: "The Prompt Playground page at localhost:3000"}
+      - {heading: Our server, text: "server.js adds the key and forwards the prompt"}
+      - {heading: OpenRouter, text: "Checks the key and routes to the model"}
+      - {heading: Model, text: "Generates the answer, which travels back the same way"}
+    notes: "Why a server in the middle? Because a key inside a web page can be read by anyone with View Source. The server is the only place that knows the key."
+
+  - type: content
+    title: "Demo plan: from one request to a working app"
+    lead: "Folder: classes/class02/demo. Node 18 or newer, nothing to install."
+    bullets:
+      - "**Step 1:** node step1_hello.js, a single API call in the terminal"
+      - "**Step 2:** node server.js, then open http://localhost:3000"
+      - "**Step 3:** weak vs structured vs few-shot prompt, then the raw JSON"
+      - "**Step 4:** call the same endpoint from PowerShell"
+      - "**Step 5:** our own endpoint, **/api/classify**, built from the design card"
+      - "**Step 6:** break it on purpose: wrong key, wrong model, empty text"
+    notes: "Backup if the internet or OpenRouter is down: $env:MOCK=\"1\"; node server.js gives fake answers marked (MOCK). Say clearly that it is a fake answer."
+
+  - type: image_text
+    title: The Prompt Playground you will run
+    lead: "One page, three presets, and the raw JSON on demand."
+    points:
+      - "**System message:** role and rules"
+      - "**User prompt:** the request"
+      - "**Model:** any provider/model string"
+      - "**Status, time, tokens** after every call"
+    image: images/playground_screenshot.png
+    image_label: "Prompt Playground screenshot"
+    notes: "Screenshot taken in MOCK mode; in class the answer comes from a real model. Load weak prompt, send; load structured, send; compare. Then few-shot: should return 'Complaint'."
+
+  - type: image_text
+    title: "From design card to code: /api/classify"
+    lead: "One new route in server.js, next to /api/chat. The page has a new Classify box."
+    points:
+      - "**Check the input** first: missing, empty or too long gives 400"
+      - "**Call the model** with the few-shot prompt and temperature 0"
+      - "**Check the answer:** find the JSON, keep only allowed labels"
+      - "**Keep the promise:** a broken answer becomes 502, never bad data"
+    image: images/classify_screenshot.png
+    image_label: "Classify box on the Prompt Playground"
+    notes: "2:26 to 2:31. Open server.js and scroll to the comment block 'Our own endpoint': the design card is written there as a comment. Show the three samples on the page, then call it from PowerShell: Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/classify -ContentType 'application/json' -Body '{\"text\":\"My order is late\"}'. Screenshot taken in MOCK mode, where answers come from keyword rules, not a model. In Session 4, n8n calls this same endpoint with an HTTP Request node."
+
+  - type: table
+    title: Break it on purpose, read the status code
+    header: [Try this, You will see, Lesson]
+    rows:
+      - ["Change one character of the key in .env, restart", "401", "Wrong key"]
+      - ["Model box: abc/not-a-model", "400 with a message", "Model string must exist"]
+      - ["Send an empty prompt", "400 from our server", "Validate input first"]
+      - ["Stop the server (Ctrl+C), click Send", "Could not reach the server", "No server, no answer"]
+    notes: "Five minutes only: do rows 1 and 3 live, read rows 2 and 4. Undo each change before the next one. These four errors are 90% of what learners will meet at home."
+
+  - type: activity
+    label: Hands-on
+    title: Run the server on your own laptop
+    goal: Every learner gets a real answer from a model through their own server.
+    steps:
+      - "Copy .env.example to .env and paste **your** key"
+      - "Run **node step1_hello.js** and read the status code"
+      - "Run **node server.js** and open localhost:3000"
+      - "Send your Activity 1 prompt, then **classify** one message of your own"
+      - "Open the raw JSON and find the token count"
+    time: 15 minutes
+    format: Individual, help your neighbour
+    deliverable: A screenshot of your answer (without the key)
+    tools: "Node 18+, OpenRouter key, demo folder"
+    notes: "2:35 to 2:50. Common blockers: .env saved as .env.txt; old PowerShell window before Node install; port 3000 in use ($env:PORT=\"3001\"). Learners without a key can use MOCK mode and pair with a neighbour."
+
+  - type: activity
+    label: Homework
+    title: Three versions of the same prompt
+    goal: Improve one real prompt step by step and record what changed.
+    steps:
+      - "Pick one task from your real work"
+      - "**Version 1:** write it the way you normally would"
+      - "**Version 2:** add role, context and task"
+      - "**Version 3:** add constraints, output format or examples"
+      - "Under each version: what changed, and what improved?"
+    time: "About 45 minutes at home"
+    format: Individual
+    deliverable: "One page: 3 prompts, 3 outputs, 3 notes"
+    tools: "Any chat tool, or your Prompt Playground"
+    notes: "2:50. Use class02_homework sheet. Bonus: run version 3 through your own server and paste the token count. We review 2 or 3 in the Session 3 recap."
+
+  - type: takeaways
+    items:
+      - "Five parts: **role, context, task, constraints, format**"
+      - "Start zero-shot; add **examples** when you need a consistent pattern"
+      - "Design the API first: **method, path, request, response, errors**; then code it"
+      - "**One key, many models;** the key lives in **.env**"
+    notes: "2:55. Back to the objectives: show of hands on each. Preview Session 3: same idea, but the model runs on your own laptop with Ollama. Ask everyone to bring their RAM size."
+
+  - type: closing
+    title: THANK YOU
+    subtitle: "Questions · Next: Session 03, local models with Ollama"
+    contact: "[Trainer email / WhatsApp]"

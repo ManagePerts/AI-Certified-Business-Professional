@@ -14,8 +14,10 @@
 - [ ] افتح https://openrouter.ai/collections/free-models:
   - [ ] `openrouter/free` لسا موجود؟
   - [ ] اكتب **موديلين احتياط** آخرهم `:free`: ________________ و ________________
-- [ ] افتح https://openrouter.ai/docs/api-reference/limits وتأكد من الحدود (لحد 16 نوفمبر 2026: 20 request بالدقيقة، 50 باليوم، 1000 باليوم بعد شراء 10 credits). إذا تغيّرت، عدّل سلايد 32.
-- [ ] `npm test` ← `All 21 checks passed.`
+- [ ] افتح https://openrouter.ai/docs/api-reference/limits وتأكد من الحدود (لحد 16 نوفمبر 2026: 20 request بالدقيقة، 50 باليوم، 1000 باليوم بعد شراء 10 credits). إذا تغيّرت، عدّل سلايد 37.
+- [ ] `npm test` ← `All 23 checks passed.`
+- [ ] بنافذة Incognito افتح `openrouter.ai/api/v1/models` (لازم يطلع JSON) و `openrouter.ai/api/v1/key` (لازم يطلع 401). إذا تغيّرت رسالة الخطأ، عدّل سلايد 24 و 31.
+- [ ] `node step0_locked_door.js` ← 200، 401، 401، 200 بالترتيب.
 - [ ] `node step1_hello.js` مع النت ← `Status code: 200`.
 - [ ] `node server.js` ← جرّب الـ 3 presets بالمتصفح.
 - [ ] جرّب `Invoke-RestMethod` من PowerShell ثاني.
@@ -61,6 +63,6 @@
 |---|---|---|
 | `openrouter/free` لسا شغّال | openrouter.ai/collections/free-models | هو الموديل الافتراضي بالكود (`.env` ← `OPENROUTER_MODEL`) |
 | موديلات `:free` للاحتياط | نفس الصفحة | إذا صار 429 أو 503 |
-| حدود الاستخدام المجاني | openrouter.ai/docs/api-reference/limits | سلايد 32 |
+| حدود الاستخدام المجاني | openrouter.ai/docs/api-reference/limits | سلايد 37 |
 | اسم الـ header الاختياري `X-OpenRouter-Title` | openrouter.ai/docs/api/reference/overview | موجود بـ `server.js`، مش ضروري للشغل (`X-Title` القديم كمان مقبول) |
 | الـ endpoint `https://openrouter.ai/api/v1/chat/completions` | نفس الصفحة | تم التحقق 16 نوفمبر 2026 |

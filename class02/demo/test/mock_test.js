@@ -18,6 +18,12 @@ const fake = http.createServer((req, res) => {
     lastRequest = { method: req.method, url: req.url, headers: req.headers, body: JSON.parse(data || "{}") };
     const prompt = lastRequest.body.messages?.at(-1)?.content || "";
     const send = (status, obj) => { res.writeHead(status, { "Content-Type": "application/json" }); res.end(JSON.stringify(obj)); };
+    if (req.method === "GET" && req.url === "/models") return send(200, { data: [{ id: "a/model:free" }, { id: "b/model" }] });
+    if (req.method === "GET" && req.url === "/key") {
+      if (!req.headers.authorization) return send(401, { error: { code: 401, message: "No auth credentials found" } });
+      if (req.headers.authorization !== "Bearer sk-or-v1-test") return send(401, { error: { code: 401, message: "User not found." } });
+      return send(200, { data: { label: "sk-or-v1-te...est", usage: 0.5, limit: 2, is_free_tier: true } });
+    }
     if (req.headers.authorization !== "Bearer sk-or-v1-test") return send(401, { error: { code: 401, message: "No auth credentials found" } });
     if (prompt === "RATE") return send(429, { error: { code: 429, message: "Rate limit exceeded: free-models-per-day" } });
     if (prompt === "ERR200") return send(200, { error: { code: 502, message: "Provider returned error" } });
@@ -117,6 +123,19 @@ const post = (body, raw) => fetch(`http://localhost:${APP_PORT}/api/chat`, { met
       let s = ""; c.stdout.on("data", (x) => (s += x)); c.on("close", (code) => resolve({ code, s }));
     });
     assert.equal(out.code, 0); assert.match(out.s, /Status code: 200/); assert.match(out.s, /Hello from the fake model/); ok("step1_hello.js prints status and answer");
+
+    // step0_locked_door.js
+    const runStep0 = (key) => new Promise((resolve) => {
+      const c = spawn(process.execPath, ["step0_locked_door.js"], { cwd: ROOT, env: { ...process.env, OPENROUTER_BASE_URL: `http://localhost:${FAKE_PORT}`, OPENROUTER_API_KEY: key } });
+      let s = ""; c.stdout.on("data", (x) => (s += x)); c.on("close", (code) => resolve({ code, s }));
+    });
+    let s0 = await runStep0("sk-or-v1-test");
+    assert.equal(s0.code, 0);
+    assert.match(s0.s, /2 models/); assert.match(s0.s, /No auth credentials found/); assert.match(s0.s, /User not found/);
+    assert.match(s0.s, /door open\. Free tier: true/); assert.doesNotMatch(s0.s, /sk-or-v1-test/);
+    ok("step0_locked_door.js: open door 200, no key 401, wrong key 401, real key 200, key never printed");
+    s0 = await runStep0("");
+    assert.equal(s0.code, 0); assert.match(s0.s, /Skipped: no OPENROUTER_API_KEY/); ok("step0_locked_door.js works before a key exists");
 
     console.log(`\nAll ${pass} checks passed.`);
   } catch (e) {

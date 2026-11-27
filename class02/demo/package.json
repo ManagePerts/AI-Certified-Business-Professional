@@ -6,6 +6,7 @@
   "main": "server.js",
   "engines": { "node": ">=18" },
   "scripts": {
+    "door": "node step0_locked_door.js",
     "hello": "node step1_hello.js",
     "start": "node server.js",
     "test": "node test/mock_test.js"
