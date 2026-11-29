@@ -1,0 +1,175 @@
+{
+  "name": "01 Form Traditional Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 01 Traditional automation\nNo accounts or keys needed.\n\n1. Click **Execute workflow** and fill in the form.\n2. A fixed rule (IF) checks the request type.\n3. Complaints get a different thank-you page.\n\nTry: change the texts, or add a form field.",
+        "height": 300,
+        "width": 380,
+        "color": 5
+      },
+      "id": "383c22ac-05a5-59a8-86ed-4b30a11816b6",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Coffee Corner: Contact Us",
+        "formDescription": "Tell us what you need. We will reply within one working day.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Your name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Your email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Request type",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Order"
+                  },
+                  {
+                    "option": "Complaint"
+                  },
+                  {
+                    "option": "Other"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Message",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9ea3525d-ebaa-545e-ae59-812e56602c26",
+      "name": "Request Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "2c5411d8-a3f6-44d7-8686-519973201b42"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "72565934-aba6-4e26-a40d-657d049a7d53",
+              "leftValue": "={{ $json['Request type'] }}",
+              "rightValue": "Complaint",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3a9f6135-7119-5756-a67a-75a301ac558f",
+      "name": "Is it a complaint?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "We are sorry!",
+        "completionMessage": "=Thank you {{ $('Request Form').item.json['Your name'] }}. A manager will call you today.",
+        "options": {}
+      },
+      "id": "a65d62d9-90d7-5e5b-8e91-d8410f5ea5bf",
+      "name": "Complaint page",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        520,
+        -100
+      ],
+      "webhookId": "5b58c77e-cb58-4f10-8e7d-db676a3a1146"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Thank you!",
+        "completionMessage": "=Thanks {{ $('Request Form').item.json['Your name'] }}. We received your request and will reply by email.",
+        "options": {}
+      },
+      "id": "2bf0cd1e-d5f4-5f1a-b3fa-7a858567d3d7",
+      "name": "Thank-you page",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        520,
+        100
+      ],
+      "webhookId": "715466ac-a3f5-4fd2-9f28-f9db75f17dd3"
+    }
+  ],
+  "connections": {
+    "Request Form": {
+      "main": [
+        [
+          {
+            "node": "Is it a complaint?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it a complaint?": {
+      "main": [
+        [
+          {
+            "node": "Complaint page",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Thank-you page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

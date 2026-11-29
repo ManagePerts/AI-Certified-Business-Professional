@@ -1,0 +1,142 @@
+{
+  "name": "02 Form AI Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 02 AI form assistant\nNeeds one thing: your **OpenRouter key** (Lecture 2).\n\n1. Open **OpenRouter brain** and pick or create the OpenRouter credential.\n2. Click **Execute workflow** and type a request.\n3. The answer appears on the page.\n\nTry: change the instructions inside **AI writes the answer**.",
+        "height": 300,
+        "width": 380,
+        "color": 5
+      },
+      "id": "383c22ac-05a5-59a8-86ed-4b30a11816b6",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Ask the AI Assistant",
+        "formDescription": "Type a task. The AI writes the answer.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Your request",
+              "fieldType": "textarea",
+              "placeholder": "Write a 3-line welcome message for new staff at a coffee shop",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a5c43753-0cf9-5779-9e54-972d516066fe",
+      "name": "Ask the AI Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "8a479882-98d2-4104-ac48-9c5b46fd0ae0"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json['Your request'] }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a helpful, friendly assistant for a small business. Answer clearly and briefly. Use simple words. If the request is in Arabic, answer in Arabic."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "77fcf419-6413-57b6-bd4a-08e560f29449",
+      "name": "AI writes the answer",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-4.1-mini",
+        "options": {
+          "temperature": 0.5
+        }
+      },
+      "id": "b4d7f3b0-26b3-5ce2-b3c4-36dabcf4c270",
+      "name": "OpenRouter brain",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        260,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "showText",
+        "responseText": "={{ $json.text }}",
+        "options": {}
+      },
+      "id": "de975c8c-8df6-59af-99fd-704844f796bd",
+      "name": "Show the answer",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        600,
+        0
+      ],
+      "webhookId": "a9e651da-4f69-4f7b-8eb4-54a7541844f3"
+    }
+  ],
+  "connections": {
+    "Ask the AI Form": {
+      "main": [
+        [
+          {
+            "node": "AI writes the answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI writes the answer": {
+      "main": [
+        [
+          {
+            "node": "Show the answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter brain": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI writes the answer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

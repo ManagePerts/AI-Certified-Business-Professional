@@ -1,0 +1,144 @@
+{
+  "name": "03 Gmail AI Draft Reply",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 03 Gmail: AI drafts a reply (trainer demo)\nUse **n8n Cloud** so Gmail connects with **Sign in with Google**.\n\n1. Open the two Gmail nodes and choose or create the Gmail credential (Sign in with Google). Use a demo mailbox.\n2. Open **OpenRouter brain** and choose your OpenRouter credential.\n3. Send an email to the demo mailbox with **[AI-DEMO]** in the subject.\n4. Click **Execute workflow** (or publish it: it checks every minute).\n5. Open Gmail **Drafts**: the reply is waiting. You check it and send it yourself.\n\nSafety: only [AI-DEMO] emails, drafts only, never sends.",
+        "height": 380,
+        "width": 460,
+        "color": 3
+      },
+      "id": "383c22ac-05a5-59a8-86ed-4b30a11816b6",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -470
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "subject:\"[AI-DEMO]\" -from:me",
+          "readStatus": "unread"
+        },
+        "options": {}
+      },
+      "id": "495c5a3e-627b-5a58-a6bb-ef945c2bc72c",
+      "name": "New email with [AI-DEMO]",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Customer name and email: {{ $json.from.text }}\nSubject: {{ $json.subject }}\n\nEmail:\n{{ $json.text }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are the friendly customer service assistant of Coffee Corner, a small coffee shop. Write a short, polite reply to the customer's email (under 120 words). Answer in the same language as the email. Facts you may use: open every day 8 am to 10 pm; new this month: cold brew and pistachio cake. If you do not know something, say a team member will follow up. Do not invent prices or promises. Sign as: Coffee Corner Team. Write only the reply text, no subject line."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "62df0a46-dbdd-5f5b-aed8-4f809566f369",
+      "name": "AI writes a reply",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-4.1-mini",
+        "options": {
+          "temperature": 0.4
+        }
+      },
+      "id": "b4d7f3b0-26b3-5ce2-b3c4-36dabcf4c270",
+      "name": "OpenRouter brain",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        260,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Re: {{ $('New email with [AI-DEMO]').item.json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.text }}",
+        "options": {
+          "threadId": "={{ $('New email with [AI-DEMO]').item.json.threadId }}",
+          "sendTo": "={{ $('New email with [AI-DEMO]').item.json.from.value[0].address }}"
+        }
+      },
+      "id": "88c85095-6f86-581e-a83b-6cd0c2916057",
+      "name": "Save reply as draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        600,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "New email with [AI-DEMO]": {
+      "main": [
+        [
+          {
+            "node": "AI writes a reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI writes a reply": {
+      "main": [
+        [
+          {
+            "node": "Save reply as draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter brain": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI writes a reply",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

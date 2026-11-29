@@ -1,0 +1,139 @@
+{
+  "name": "04 MCP Server for OpenCode",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 04 MCP server for OpenCode (trainer demo)\nOffers 3 tools to AI agents: **create_support_ticket** (no account needed), **search_demo_emails** and **save_reply_draft** (Gmail, drafts only).\n\n1. Open **MCP Server for OpenCode**. Authentication is *Bearer Auth*: create the credential and type a long secret token you invent.\n2. Pick your Gmail credential in the two Gmail tools.\n3. **Publish** the workflow, then copy the **Production URL** from the trigger.\n4. Put the URL and token in **opencode.jsonc** (see Setup Guide).\n\nDeactivate after class.",
+        "height": 380,
+        "width": 520,
+        "color": 3
+      },
+      "id": "383c22ac-05a5-59a8-86ed-4b30a11816b6",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -140,
+        -470
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "bearerAuth",
+        "path": "class-demo",
+        "instructions": "Tools for the Practical AI for Everyone class. You can create support tickets, search the demo mailbox for emails, and save reply drafts. You can never send emails."
+      },
+      "id": "b7e2bcdc-4309-56b1-acc7-076adf75da7e",
+      "name": "MCP Server for OpenCode",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "60309a1d-6ca0-4cb7-b53c-20fcfb230614"
+    },
+    {
+      "parameters": {
+        "description": "Create a support ticket for a customer problem. Input: a short description of the problem. Returns the ticket number.",
+        "language": "javaScript",
+        "jsCode": "// Makes a ticket number from the date and time, and returns a confirmation.\nconst now = new Date();\nconst ticket = 'TCK-' + now.toISOString().slice(0,10).replace(/-/g,'') + '-' + String(now.getHours()).padStart(2,'0') + String(now.getMinutes()).padStart(2,'0') + String(now.getSeconds()).padStart(2,'0');\nreturn 'Ticket ' + ticket + ' created for: ' + query.problem;",
+        "specifyInputSchema": true,
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\n  \"problem\": \"Coffee machine is leaking at branch 2\"\n}"
+      },
+      "id": "639ab9da-c32d-5651-babe-85c0aeef6cbe",
+      "name": "create_support_ticket",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        -200,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 5,
+        "simple": true,
+        "filters": {
+          "q": "={{ $fromAI('search', 'Gmail search words, for example subject:[AI-DEMO]', 'string') }}",
+          "readStatus": "both"
+        },
+        "options": {},
+        "descriptionType": "manual",
+        "toolDescription": "Search the demo mailbox and return up to 5 matching emails with sender, subject, snippet, id and threadId."
+      },
+      "id": "87a4e32e-4903-591e-9941-4d0be8543185",
+      "name": "search_demo_emails",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        40,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $fromAI('subject', 'Subject of the reply, usually Re: plus the original subject', 'string') }}",
+        "emailType": "text",
+        "message": "={{ $fromAI('message', 'The full reply text', 'string') }}",
+        "options": {
+          "threadId": "={{ $fromAI('threadId', 'threadId of the email being answered', 'string') }}",
+          "sendTo": "={{ $fromAI('to', 'Email address of the person to reply to', 'string') }}"
+        },
+        "descriptionType": "manual",
+        "toolDescription": "Save a reply as a Gmail DRAFT (it is not sent). A human will check and send it."
+      },
+      "id": "0b1598f7-883d-558a-b9fa-85a1ee210893",
+      "name": "save_reply_draft",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        280,
+        260
+      ]
+    }
+  ],
+  "connections": {
+    "create_support_ticket": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server for OpenCode",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search_demo_emails": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server for OpenCode",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "save_reply_draft": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server for OpenCode",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

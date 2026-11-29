@@ -1,0 +1,21 @@
+// OpenCode settings for the Lecture 4 demo (OpenCode version 2 format).
+// Only two things to change:
+//   1. "url": paste the Production URL from the n8n "MCP Server for OpenCode" node.
+//   2. "Authorization": keep the word Bearer, then a space, then the secret token
+//      you typed in the n8n Bearer Auth credential.
+// Keep this file private. Anyone with the URL and token can use these tools.
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "n8n": {
+        "type": "remote",
+        "url": "https://YOUR-NAME.app.n8n.cloud/mcp/class-demo",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Bearer PASTE-YOUR-SECRET-TOKEN"
+        }
+      }
+    }
+  }
+}

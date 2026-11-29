@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Test Page</title>
+<!-- Lecture 2 demo: this page sends requests to our small API and shows the answers -->
+<style>
+  body { margin: 0; background: #000; color: #fff; font-family: Inter, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px; }
+  h1 { color: #ff9100; margin: 0 0 4px; }
+  p.sub { color: #b8b6c6; margin: 0 0 24px; }
+  .card { background: #0f0d1d; border-radius: 20px; padding: 20px; margin-bottom: 16px; }
+  label { display: block; font-size: 14px; color: #b8b6c6; margin-bottom: 6px; }
+  input { width: 100%; box-sizing: border-box; padding: 12px; font-size: 18px; border-radius: 10px;
+          border: 2px solid #333; background: #000; color: #fff; }
+  input:focus { outline: none; border-color: #ff9100; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 140px; }
+  .buttons { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+  button { flex: 1; min-width: 200px; padding: 14px; font-size: 17px; font-weight: 700; border: 0;
+           border-radius: 999px; cursor: pointer; background: #ff9100; color: #06050c; }
+  button.dark { background: #fff; color: #06050c; }
+  .result { text-align: center; padding: 32px 20px; border: 3px solid transparent; }
+  .result.ok { border-color: #2fa35a; }
+  .result.bad { border-color: #e5484d; }
+  .icon { font-size: 44px; margin: 0; }
+  .big { font-size: 34px; font-weight: 800; margin: 8px 0; }
+  .small { color: #b8b6c6; margin: 0; }
+  .hint { font-size: 14px; color: #b8b6c6; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>API Test Page</h1>
+  <p class="sub">Type two numbers, choose an operation, and see what the API answers.</p>
+
+  <div class="card">
+    <div class="row">
+      <div><label for="a">Number a</label><input id="a" type="number" value="5"></div>
+      <div><label for="b">Number b</label><input id="b" type="number" value="7"></div>
+    </div>
+    <div style="margin-top:12px">
+      <label for="key">API key (only needed for multiply)</label>
+      <input id="key" type="text" placeholder="Try it empty first, then type the key">
+      <p class="hint">Class demo key: hello. Real keys are secret and never shown on screen.</p>
+    </div>
+    <div class="buttons">
+      <button onclick="callApi('sum')">Add a + b</button>
+      <button class="dark" onclick="callApi('secure-multiply')">Multiply a × b (subscribe)</button>
+    </div>
+  </div>
+
+  <div class="card result" id="result">
+    <p class="icon" id="icon">🙂</p>
+    <p class="big" id="big">Enter two numbers and press a button.</p>
+    <p class="small" id="small">The answer will appear here.</p>
+  </div>
+</main>
+
+<script>
+  // Sends the numbers (and the key) to our API, then shows the answer
+  async function callApi(route) {
+    const a = document.getElementById('a').value;
+    const b = document.getElementById('b').value;
+    const key = document.getElementById('key').value.trim();
+
+    // Everything goes in the link (query string), for example:
+    //   /secure-multiply?a=5&b=7&key=hello
+    // If this page was opened by double-click (file://), talk to the server on port 3000.
+    // If it was opened from http://localhost:3000, use the same server it came from.
+    const server = location.protocol === 'file:' ? 'http://localhost:3000' : '';
+    let link = server + '/' + route + '?a=' + encodeURIComponent(a) + '&b=' + encodeURIComponent(b);
+    if (route === 'secure-multiply' && key) link += '&key=' + encodeURIComponent(key);
+
+    try {
+      const res = await fetch(link);
+      const data = await res.json();
+      if (res.ok) {
+        const answer = route === 'sum' ? data.sum : data.product;
+        const sign = route === 'sum' ? '+' : '×';
+        show('ok', '✅', data.a + ' ' + sign + ' ' + data.b + ' = ' + answer,
+             route === 'sum' ? 'Open service: no key needed.' : 'Key accepted. Access allowed.');
+      } else if (res.status === 401) {
+        show('bad', '🔒', 'Access refused',
+             key ? 'That key is not correct. Check it and try again.'
+                 : 'This service needs an API key. Type the key and try again.');
+      } else {
+        show('bad', '⚠️', 'Please check your numbers', 'Fill in both boxes with numbers.');
+      }
+    } catch (err) {
+      show('bad', '🔌', 'No answer from the API', 'Is the server running? Type: node api-demo.js');
+    }
+  }
+
+  function show(type, icon, big, small) {
+    document.getElementById('result').className = 'card result ' + type;
+    document.getElementById('icon').textContent = icon;
+    document.getElementById('big').textContent = big;
+    document.getElementById('small').textContent = small;
+  }
+</script>
+</body>
+</html>
