@@ -33,14 +33,39 @@ slides:
     goal: Know each other, and tell me what you need from this course.
     steps:
       - "Open the **survey link** or scan the QR code, and fill it in (5 minutes)"
+      - "Check your laptop and send the **device form** (next slide, 2 minutes)"
       - "Round the room: **name, field, one AI tool** you already use"
       - "Write on a sticky note: **what do you expect to learn?**"
       - "Stick it on the board under **Must have** or **Nice to have**"
     time: 17 minutes
     format: Everyone, 30 seconds each
-    deliverable: Survey sent, one sticky note each
-    tools: Survey form, sticky notes
-    notes: "0:03 to 0:20. Survey first while people settle (5 min), then the round (about 30 seconds each; with more than 16 people, do it in table groups and ask each table to report one surprise). The survey asks for device RAM and GPU: we need it to choose the local model for Session 3. Show how to check RAM if people are unsure (Windows: Settings > System > About; Mac: Apple menu > About This Mac). Read 3 to 4 sticky notes out loud and say which session answers each. Keep the notes on the board until the end."
+    deliverable: Survey and device form sent, one sticky note each
+    tools: Survey form, device form, sticky notes
+    notes: "0:03 to 0:20. Survey first while people settle (5 min), then the round (about 30 seconds each; with more than 16 people, do it in table groups and ask each table to report one surprise). Device specs (CPU, RAM, GPU, OS) now go in a separate short device form: the next two slides show how to check them and the QR code. We need them to choose the local model for Session 3. Read 3 to 4 sticky notes out loud and say which session answers each. Keep the notes on the board until the end."
+
+  - type: table
+    title: "Check your laptop: four things we need"
+    header: [What, Windows (dxdiag), Mac, Linux (Terminal)]
+    rows:
+      - ["How to open", "Win + R, type dxdiag, Enter", "Apple menu > About This Mac", "Open Terminal"]
+      - ["System (OS)", "System tab: Operating System", "macOS line (or: sw_vers)", "cat /etc/os-release"]
+      - ["Processor (CPU)", "System tab: Processor", "Chip or Processor line", "lscpu | grep \"Model name\""]
+      - ["Memory (RAM)", "System tab: Memory (MB ÷ 1024 = GB)", "Memory line", "free -h  (Mem: total)"]
+      - ["Graphics card (GPU)", "Display and Render tabs: Name, VRAM", "Chip line (Apple M = built-in GPU)", "lspci | grep -i vga"]
+    notes: "0:08, during the survey. Two minutes, live on your own laptop: Win+R, type dxdiag, Enter. If it asks to check drivers, click No. Show the System tab: Operating System, Processor, Memory. dxdiag shows RAM in MB: 8192MB = 8 GB, 16384MB = 16 GB (a number like 16222MB is still 16 GB). Then the Display 1 tab: Name and Display Memory (VRAM). Many gaming laptops show Intel on Display 1 and the NVIDIA card on a Render or Display 2 tab, so tell them to open every tab. Mac users: About This Mac is enough; for more detail, Terminal: system_profiler SPHardwareDataType SPDisplaysDataType. Linux users usually know; nvidia-smi shows NVIDIA VRAM. بالعربي: افتحوا dxdiag، وانسخوا الأسطر زي ما هي بالفورم، ما في داعي تفهموها هلق. بنشرحها بالجلسة 3."
+
+  - type: image_text
+    title: Send us your laptop specs
+    lead: "Scan the code and copy the four answers from the previous slide. Two minutes."
+    points:
+      - "**System:** Windows, macOS or Linux, with version"
+      - "**Processor (CPU):** copy the line as it is"
+      - "**Memory (RAM):** in GB"
+      - "**Graphics card (GPU):** name, and VRAM if you see it"
+      - "Why: in Session 3 we pick a model that fits **your** laptop"
+    image: assets/device_form_qr.png
+    image_label: "QR code: device form"
+    notes: "Leave this slide up while people fill it in (about 2 minutes). Also paste the form link in the course group for anyone whose camera cannot scan. Before class: replace the placeholder QR with your own (right-click the picture > Change Picture). Steps for creating the form and the QR are in class01_device_form. After class: open the answers sheet and count 8 GB vs 16 GB and NVIDIA owners for the Session 3 model table."
 
   - type: table
     title: Eight sessions, from concepts to your own automation
