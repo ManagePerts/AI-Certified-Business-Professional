@@ -1,5 +1,0 @@
-Meeting notes - Coffee Corner shop
-- We want a simple web page that shows our prices.
-- Customers ask about opening hours: 8 am to 10 pm, every day.
-- New this month: cold brew and pistachio cake.
-- Idea: add a small "Today's special" box on the page.
