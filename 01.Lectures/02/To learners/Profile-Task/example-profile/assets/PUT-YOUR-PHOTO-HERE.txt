@@ -1,0 +1,9 @@
+Put ONE photo of yourself in this folder and name it "me".
+
+Any of these work: me.png, me.jpg, me.jpeg, me.webp, me.gif
+iPhone photo (me.heic)? It shows in Safari. Other browsers convert it only when the page
+is online (GitHub Pages). Easiest: save or export it as JPG first.
+Windows: open it in Photos > ... > Save as > JPG.   iPhone: Settings > Camera > Formats > Most Compatible.
+
+Tip: a square photo (same width and height) looks best in the circle.
+You can delete this text file.

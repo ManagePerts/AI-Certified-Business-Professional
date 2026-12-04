@@ -1,0 +1,121 @@
+PROFILE PAGE TASK · Lecture 3 · Practical AI for Everyone
+=========================================================
+
+STEP 1. PREPARE (before you open OpenCode)
+------------------------------------------
+a) Make a new folder on your Desktop, for example:  my-profile
+b) Inside it, make a folder called:  assets
+c) Put ONE photo of yourself in assets and name it "me":
+      me.png  or  me.jpg  or  me.jpeg  or  me.webp
+   iPhone photo (me.heic)? Save it as JPG first (Windows Photos > ... > Save as > JPG).
+   HEIC shows only in Safari. A square photo looks best.
+d) Choose your colors. Pick 5 colors at https://coolors.co or https://colorhunt.co
+   and write their codes (they look like #FF9100):
+      Background : #__________
+      Cards      : #__________
+      Main color : #__________
+      Second     : #__________
+      Text       : #__________
+e) Write your content (short is fine):
+      Name, role, one-sentence value statement, 2-3 jobs, 5-6 skills, email, LinkedIn.
+
+STEP 2. OPEN OPENCODE IN THAT FOLDER
+------------------------------------
+      cd Desktop\my-profile
+      opencode
+Make sure a model is selected (/models). Then copy the prompt below,
+replace every [ ... ] with your own details, and paste it into OpenCode.
+
+STEP 3. THE PROMPT (copy from the line below to the END line)
+---------------------------------------------------------------
+You are an expert front-end web designer. Build me a one-page personal branding website
+in THIS folder using only plain HTML, CSS and JavaScript (no frameworks, no build tools,
+no npm packages). Create exactly three files: index.html, style.css and script.js.
+
+ABOUT ME
+- Name: [Your full name]
+- Role / title: [e.g. HR Manager, Marketing Specialist, Accountant]
+- Other strengths for a typing effect: [e.g. Team Leader, Data Lover, Trainer]
+- One-sentence value statement: [e.g. I help teams turn messy data into clear decisions]
+- About me (3-4 sentences): [who you are, what you do, what you enjoy]
+- Experience (newest first):
+    1. [Years] · [Job title] · [Company] · [one achievement, with a number if possible]
+    2. [Years] · [Job title] · [Company] · [one achievement]
+    3. [Years] · [Job title] · [Company] · [one achievement]
+- Numbers to highlight: [e.g. 8 years experience, 25 projects, 3 languages]
+- Skills: [skill 1, skill 2, skill 3, skill 4, skill 5, skill 6]
+- Email: [you@example.com]   LinkedIn: [https://www.linkedin.com/in/...]
+
+MY COLORS (use them as CSS variables at the top of style.css)
+- Background: [#______]   Cards: [#______]   Main color: [#______]
+- Second color: [#______] Text: [#______]
+- Style / feeling: [e.g. modern and bold / calm and elegant / bright and friendly]
+
+MY PHOTO
+- My photo is in the assets folder and is called "me". It may be .png, .jpg, .jpeg, .webp,
+  .gif or .heic, so do NOT hard-code one extension. In script.js try these in order:
+  assets/me.png, me.jpg, me.jpeg, me.webp, me.gif, me.avif, then the same names in
+  capitals, then me.heic. Use the first one that loads.
+- HEIC only shows in Safari. If only me.heic exists, load the heic2any library from
+  https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js and convert it to JPG
+  in the browser. If nothing loads, show a friendly note:
+  "Add your photo as assets/me.png or me.jpg".
+- Show the photo in a circle with an animated colored ring, gently floating.
+
+PAGE SECTIONS
+1. Sticky top menu (my initials as a logo + links to the sections). It gets a blurred
+   background after I scroll and highlights the section I am reading.
+2. Hero: my name big, my role with a typing animation, the value statement, two buttons
+   ("Contact me", "My experience") and my photo.
+3. About me with the highlight numbers counting up from 0 when they appear.
+4. Experience as a vertical timeline of cards.
+5. Skills as pill-shaped chips.
+6. Contact with email and LinkedIn buttons.
+7. Footer with the year (set by JavaScript).
+
+ANIMATION AND SCROLL EFFECTS
+- Sections fade and slide in as I scroll (use IntersectionObserver).
+- A thin progress bar at the very top shows how far I scrolled.
+- Soft blurred color shapes in the hero background that move slowly when I scroll.
+- Smooth scrolling for menu links, hover effects on buttons, cards and chips.
+- Respect "prefers-reduced-motion": turn animations off for people who choose that.
+
+QUALITY
+- Works on phones (responsive layout, menu simplified on small screens).
+- Good contrast and readable font sizes, alt text on the photo, semantic HTML.
+- Clean, well-commented code so a beginner can change text and colors later.
+- It must work by simply double-clicking index.html AND on GitHub Pages
+  (use relative paths like assets/me.png, never C:\ paths).
+
+When you finish, list the files you created and tell me exactly which lines to edit
+to change my text and my colors.
+END
+---------------------------------------------------------------
+
+STEP 4. CHECK AND IMPROVE (follow-up prompts, one at a time)
+-----------------------------------------------------------
+- "Open index.html in my browser" (or double-click it yourself)
+- "Make the hero title bigger and add more space between sections."
+- "My photo does not show. Check the assets folder and fix the code."
+- "Add a Projects section with 3 cards: [project 1], [project 2], [project 3]."
+- "Change the main color to #______ everywhere."
+- "Make the animations a bit slower and smoother."
+- Something broke? Type /undo in OpenCode to go back one step.
+
+STEP 5. PUBLISH ON GITHUB PAGES (free)
+--------------------------------------
+1. Sign in at https://github.com
+2. Click + (top right) > New repository.
+   Name it:  YOUR-USERNAME.github.io   (example: sara-ali.github.io)
+   Set it to Public, tick "Add a README file", click Create repository.
+3. Click Add file > Upload files. Drag in index.html, style.css, script.js
+   AND the whole assets folder (with your photo). Click Commit changes.
+4. Go to Settings > Pages. Under "Build and deployment" choose
+   Source: Deploy from a branch, Branch: main, folder: / (root). Save.
+5. Wait 1-2 minutes, then open https://YOUR-USERNAME.github.io
+   Share the link in the class chat!
+
+Tips
+- File names are case-sensitive online: me.PNG is not me.png. Keep names lowercase.
+- Updated a file? Upload it again with the same name and commit. The site refreshes in ~1 minute.
+- Your page is PUBLIC. Do not put your phone number, home address or any API key on it.
