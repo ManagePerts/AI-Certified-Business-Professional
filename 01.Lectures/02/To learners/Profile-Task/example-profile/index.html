@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Name | Your Role</title>
+  <meta name="description" content="Personal branding page of Your Name, Your Role.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+
+  <header class="nav">
+    <a href="#home" class="logo">YN<span>.</span></a>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#experience">Experience</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section id="home" class="hero">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="hero-text reveal">
+      <p class="eyebrow">Hello, I am</p>
+      <h1>Your Name</h1>
+      <h2><span id="typed">Your Role</span><span class="cursor">|</span></h2>
+      <p class="lead">One sentence about the value you bring. Example: I help teams turn messy data into clear decisions.</p>
+      <div class="buttons">
+        <a href="#contact" class="btn btn-main">Contact me</a>
+        <a href="#experience" class="btn btn-ghost">My experience</a>
+      </div>
+    </div>
+    <div class="photo-wrap reveal">
+      <div class="photo-ring"></div>
+      <!-- The photo loads from assets/me.(png|jpg|jpeg|webp|gif|heic). See script.js -->
+      <img id="me" alt="Photo of Your Name">
+      <p id="photo-msg" class="photo-msg" hidden></p>
+    </div>
+    <a href="#about" class="scroll-hint" aria-label="Scroll down"><span></span></a>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="section">
+    <h3 class="section-title reveal">About me</h3>
+    <div class="about-grid">
+      <p class="reveal">Write 3 to 4 sentences about who you are, what you do today and what you enjoy most in your work.</p>
+      <div class="stats">
+        <div class="stat reveal"><strong data-count="8">0</strong><span>Years of experience</span></div>
+        <div class="stat reveal"><strong data-count="25">0</strong><span>Projects delivered</span></div>
+        <div class="stat reveal"><strong data-count="3">0</strong><span>Languages</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience" class="section">
+    <h3 class="section-title reveal">Experience</h3>
+    <div class="timeline">
+      <article class="job reveal">
+        <span class="year">2022 – Now</span>
+        <h4>Job title · Company</h4>
+        <p>One or two lines on what you achieved, with a number if you can.</p>
+      </article>
+      <article class="job reveal">
+        <span class="year">2019 – 2022</span>
+        <h4>Job title · Company</h4>
+        <p>One or two lines on what you achieved, with a number if you can.</p>
+      </article>
+      <article class="job reveal">
+        <span class="year">2016 – 2019</span>
+        <h4>Job title · Company</h4>
+        <p>One or two lines on what you achieved, with a number if you can.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills" class="section">
+    <h3 class="section-title reveal">Skills</h3>
+    <div class="skills">
+      <span class="chip reveal">Skill one</span>
+      <span class="chip reveal">Skill two</span>
+      <span class="chip reveal">Skill three</span>
+      <span class="chip reveal">Skill four</span>
+      <span class="chip reveal">Skill five</span>
+      <span class="chip reveal">AI tools</span>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="section contact">
+    <h3 class="section-title reveal">Let's talk</h3>
+    <p class="reveal">Open to new projects and collaborations.</p>
+    <div class="buttons reveal">
+      <a class="btn btn-main" href="mailto:you@example.com">Email me</a>
+      <a class="btn btn-ghost" href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </section>
+
+  <footer>© <span id="year"></span> Your Name · Built with an AI agent</footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

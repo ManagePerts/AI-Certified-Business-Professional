@@ -1,0 +1,75 @@
+// OpenCode settings for Lecture 3 · Practical AI for Everyone (OpenCode version 2)
+//
+// WHERE TO PUT THIS FILE (pick one):
+//   For every project : C:\Users\YOUR-NAME\.config\opencode\opencode.jsonc
+//   For one project   : inside that project folder, named opencode.jsonc
+//   Not sure? In a terminal run:  opencode debug paths
+//
+// SECRETS NEVER GO IN THIS FILE. They come from environment variables {env:NAME}.
+// Set them once in Windows PowerShell or Command Prompt, then CLOSE and REOPEN the terminal:
+//   setx OPENROUTER_API_KEY "sk-or-v1-..."
+//   setx GITHUB_PAT "github_pat_..."
+// (Or skip OPENROUTER_API_KEY and connect inside OpenCode with /connect > OpenRouter.)
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // 1) THE BRAIN: which model OpenCode uses by default (OpenRouter model id after "openrouter/").
+  //    Change it any time inside OpenCode with /models. Free models end with ":free"
+  //    (they have daily limits). See https://openrouter.ai/models
+  "model": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+
+  // 2) THE HANDS: MCP servers (tools the agent can use)
+  "mcp": {
+    "servers": {
+
+      // GitHub: read and manage your repositories, issues and files.
+      // Needs a GitHub token: github.com > Settings > Developer settings >
+      // Personal access tokens > Fine-grained tokens. Give it only the repos it needs.
+      "github": {
+        "type": "remote",
+        "url": "https://api.githubcopilot.com/mcp/",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Bearer {env:GITHUB_PAT}"
+        }
+      },
+
+      // Gmail (Google's official MCP server). TRAINER DEMO, OFF by default.
+      // Needs a Google Cloud project with the Gmail API + Gmail MCP API turned on and an
+      // OAuth client ("Web application", redirect URI http://127.0.0.1:19876/callback).
+      // Then setx GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET and change disabled to false.
+      "gmail": {
+        "type": "remote",
+        "url": "https://gmailmcp.googleapis.com/mcp/v1",
+        "disabled": true,
+        "oauth": {
+          "client_id": "{env:GOOGLE_CLIENT_ID}",
+          "client_secret": "{env:GOOGLE_CLIENT_SECRET}",
+          "scope": "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.compose",
+          "callback_port": 19876,
+          "redirect_uri": "http://127.0.0.1:19876/callback"
+        }
+      },
+
+      // Gmail the easy way (Lecture 4): your n8n MCP workflow, drafts only. OFF until Lecture 4.
+      "n8n": {
+        "type": "remote",
+        "url": "https://YOUR-NAME.app.n8n.cloud/mcp/class-demo",
+        "disabled": true,
+        "oauth": false,
+        "headers": {
+          "Authorization": "Bearer {env:N8N_MCP_TOKEN}"
+        }
+      }
+    }
+  },
+
+  // 3) SAFETY RULES: the last matching rule wins.
+  "permissions": [
+    { "action": "github_*", "resource": "*", "effect": "ask" },        // ask before any GitHub action
+    { "action": "gmail_*", "resource": "*", "effect": "ask" },         // ask before any Gmail action
+    { "action": "gmail_send_message", "resource": "*", "effect": "deny" }, // never send email
+    { "action": "gmail_reply", "resource": "*", "effect": "deny" },
+    { "action": "gmail_forward", "resource": "*", "effect": "deny" }
+  ]
+}
