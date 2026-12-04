@@ -1,0 +1,572 @@
+AI Solutions & Automation Specialist
+شخص يفهم كيف يعمل الذكاء الاصطناعي، كيف يبني عليه أنظمة، كيف يربطه ببيانات الشركة، كيف يبني Agents، وكيف يحول مشكلة تجارية إلى حل فعلي.
+
+1. شو لازم تتعلم بالضبط؟
+أنا لو كنت مكانك، ما بدرس كل شيء في الذكاء الاصطناعي. بدرس 7 طبقات، وبمشي فيهم بالترتيب.
+
+
+
+
+
+
+
+
+
+
+المرحلة 1 — فهم الـ AI وLLMs
+الأسبوع 1–2
+
+افهم ما هو الـ LLM، كيف يولد النص، Tokens، Context Window، Temperature، Embeddings، ومتى يخطئ.
+
+
+
+
+
+
+
+
+
+
+
+
+
+المرحلة 2 — استخدام الموديلات باحتراف
+الأسبوع 3–4
+
+Prompt Engineering، System Instructions، Structured Outputs، استخدام Claude وChatGPT، التعامل مع الملفات، APIs.
+
+
+
+
+
+
+
+
+
+
+
+
+
+المرحلة 3 — AI Automation
+الأسبوع 5–8
+
+n8n، APIs، Webhooks، JSON، التعامل مع قواعد البيانات، Automation workflows، واستخدام AI داخل سير العمل.
+
+
+
+
+
+
+
+
+
+
+
+
+
+المرحلة 4 — AI Agents
+الأسبوع 9–12
+
+Tool calling، Agent loops، Planning، Memory، Multi-step workflows، Human approval، والفرق بين Agent وWorkflow.
+
+
+
+
+
+
+
+
+
+
+
+
+
+المرحلة 5 — RAG وKnowledge Systems
+الأسبوع 13–16
+
+Embeddings، Vector databases، Chunking، Retrieval، Reranking، بناء AI Assistant يعتمد على مستندات الشركة.
+
+
+
+
+
+
+
+
+
+
+
+
+
+المرحلة 6 — MCP وIntegrations
+الأسبوع 17–20
+
+كيف تجعل الموديلات تتصل بأنظمة خارجية، Tools، MCP Servers، قواعد بيانات، APIs وتطبيقات.
+
+
+
+
+
+
+
+
+
+
+
+
+
+المرحلة 7 — AI Production
+الأسبوع 21–24
+
+تقييم الموديلات، Testing، Hallucinations، Security، Privacy، Cost، Monitoring، نشر الحلول وإدارتها.
+
+
+
+هذا مسار مقترح لمدة 24 أسبوعًا، وليس ترتيبًا جامعيًا ثابتًا. بعض المواضيع تتداخل وستتعلمها أثناء بناء المشاريع.
+
+2. خطة الستة أشهر
+5 ساعات أسبوعيًا كافية لتبدأ بداية جدية. وإذا قدرت ترفعها إلى 7–10 ساعات، ممكن تسرّع تقدمك، لكن ما بدي إياك تحرق نفسك أسبوعين وتترك بعدها.
+الشهر الأول: افهم الذكاء الاصطناعي
+الهدف: تتوقف عن التعامل مع AI كصندوق أسود.
+الأسبوع 1 — كيف يعمل الـ AI؟
+تعلم هذه المفاهيم:
+- Artificial Intelligence
+- Machine Learning
+- Deep Learning
+- Generative AI
+- LLMs
+- Training vs Inference
+- Tokens
+- Context Window
+شو لازم تكون قادر تجاوب بنهاية الأسبوع؟
+- كيف ChatGPT بكتب إجابة؟
+- هل ChatGPT يفكر مثل الإنسان؟
+- ما الفرق بين LLM وMachine Learning؟
+- شو يعني Token؟
+- شو يعني Context Window؟
+- لماذا الموديل أحيانًا يخترع معلومات؟
+الأسبوع 2 — كيف تعمل الموديلات؟
+تعلم:
+- Transformer architecture، بمفهومها العام.
+- Attention، بدون الدخول بالرياضيات الثقيلة.
+- Tokenization.
+- Parameters.
+- Model training.
+- Fine-tuning بشكل مبسط.
+- Inference.
+مش مطلوب منك تفهم Transformer من خلال معادلات رياضية. مطلوب تفهم الصورة العامة وكيف تؤثر هذه المفاهيم على استخدامك للموديلات.
+الأسبوع 3 — Prompt Engineering
+تعلم كيف تبني Prompts احترافية:
+- System Prompt.
+- User Prompt.
+- Context.
+- Instructions.
+- Constraints.
+- Examples.
+- Few-shot prompting.
+- Prompt iteration.
+- Structured outputs.
+مشروع: اعمل AI Assistant يساعدك بتحليل تقارير، ويخرج النتائج على شكل JSON منظم، مع تحديد الحالات التي لا يستطيع فيها التأكد.
+الأسبوع 4 — موديلات وأدوات
+تعرف عمليًا على:
+- Claude
+- ChatGPT
+- Gemini
+- API basics.
+- API Keys.
+- HTTP Requests.
+- JSON.
+- Structured Outputs.
+- API pricing and token usage.
+مشروع الشهر:
+
+بناء مساعد يحلل ملفات Excel أو CSV، ويستخرج مؤشرات، ويعطي ملخصًا قابلًا للمراجعة.
+
+الشهر الثاني: AI Automation
+هذا الشهر مهم جدًا؛ لأنك ستبدأ ببناء أشياء يمكن أن تدفع الشركات مقابلها.
+
+تعلم n8n بشكل جدي.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+10
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+تعلم:
+- Workflow.
+- Nodes.
+- Trigger.
+- Webhook.
+- HTTP Request.
+- APIs.
+- JSON.
+- Conditions.
+- Loops.
+- Data transformation.
+- Error handling.
+- Credentials.
+- Scheduling.
+- Database integrations.
+ثم أضف AI:
+- AI nodes.
+- LLM integration.
+- Structured output.
+- Classification.
+- Extraction.
+- Summarization.
+- AI-based decision support.
+مشاريع تبنيها:
+1. نظام معالجة البريد: يقرأ البريد، يصنفه، يستخرج المطلوب، ويجهز Draft للرد.
+2. نظام معالجة طلبات: يستقبل الطلب، يصنفه، يحدد الأولوية، ويوجه الطلب للجهة المناسبة.
+3. نظام تقارير: يجمع بيانات من مصادر مختلفة، يحللها، ويولد تقريرًا تلقائيًا.
+لا تتعامل مع n8n على أنه مجرد Drag and Drop. افهم الـ APIs والـ data flow؛ هذا هو الفرق بين شخص يستخدم أداة وشخص يبني حلولًا.
+
+الشهر الثالث: AI Agents
+هنا تبدأ فعليًا تفهم لماذا الناس تتحدث عن Agents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+أريد منك أن تفهم هذه المفاهيم:
+المفهوم	شو يعني؟
+LLM	الموديل الذي يفهم ويولد النص
+Tool	وظيفة يستطيع الموديل استخدامها
+Tool Calling	اختيار الموديل أداة واستدعاؤها
+Agent	نظام يقرر خطوات ويستخدم الأدوات لتحقيق هدف
+Memory	حفظ سياق أو معلومات يحتاجها النظام
+Planning	تقسيم الهدف إلى خطوات
+Agent Loop	تكرار التفكير الموجه، التنفيذ، والتحقق
+Multi-Agent	عدة Agents أو أدوار تعمل معًا
+Human-in-the-loop	تدخل الإنسان للمراجعة أو الموافقة
+
+أهم نقطة أريدك أن تستوعبها:
+Workflow
+
+أنت تحدد الخطوات مسبقًا.
+
+Agent
+
+النظام يختار بعض الخطوات والأدوات بناءً على الهدف والسياق، ضمن حدود وصلاحيات تحددها أنت.
+
+ليس كل Workflow يحتوي AI هو Agent، وليس كل Agent لازم يكون معقدًا أو يتكون من 10 Agents.
+مشاريع هذا الشهر:
+- Agent يقرأ ملفًا، ويبحث عن معلومات، ويقدم تقريرًا.
+- Agent يستخدم أدوات مختلفة مثل البحث أو قاعدة البيانات.
+- Agent يقوم بمهمة، لكن قبل إرسال رسالة أو إجراء حساس يطلب موافقة الإنسان.
+تعلم Tool Calling مباشرة باستخدام API من أحد الموديلات. لا تعتمد فقط على Agent Node داخل n8n.
+
+الشهر الرابع: RAG — كيف تجعل AI يفهم معلومات الشركة؟
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+هذا من أهم الأشياء التي أريدك أن تتعلمها إذا أردت أن تعمل في AI Solutions للشركات.
+
+تخيل شركة لديها:
+- 5000 ملف PDF.
+- سياسات داخلية.
+- عقود.
+- تقارير.
+- إجراءات تشغيل.
+- بيانات الموظفين.
+- معلومات منتجات.
+كيف تبني نظامًا يسمح للموظف أن يسأل:
+ما سياسة الإجازات؟ وهل الموظف الجديد يحق له الحصول على 5 أيام إجازة؟
+
+ويجيب النظام استنادًا إلى مستندات الشركة، وليس اعتمادًا على المعلومات العامة للموديل.
+تعلم هذه المفاهيم بالترتيب:
+1. ما هي Embeddings؟
+2. ما هو Semantic Search؟
+3. ما هي Vector Databases؟
+4. Chunking.
+5. Document ingestion.
+6. Retrieval.
+7. Similarity Search.
+8. Reranking.
+9. RAG pipeline.
+10. Citations and grounded answers.
+أدوات ممكن تجربها:
+- Qdrant
+- Chroma
+- pgvector
+- Ollama
+لا تبدأ باستخدام الأربعة. اختر واحدة، وأنصحك أن تبدأ بـ Qdrant أو pgvector. افهم مفهوم الـ Retrieval قبل أن تتعلق بأداة.
+مشروع الشهر الرابع:
+Company Knowledge Assistant
+
+ابنِ نظامًا يحتوي على:
+- واجهة للمستخدم.
+- Upload documents.
+- Document processing.
+- Chunking.
+- Embeddings.
+- Vector database.
+- Retrieval.
+- LLM.
+- إجابة مع مصادر.
+- رفض الإجابة عندما تكون المصادر غير كافية.
+هذا مشروع تستطيع أن تعرضه على شركة وتشرح لها كيف يمكن استخدامه في العمل.
+
+الشهر الخامس: MCP + Integrations + AI Systems
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+الآن تعلم Model Context Protocol (MCP).
+
+MCP مهم لأنك بحاجة إلى فهم الطريقة التي يمكن من خلالها ربط AI مع أنظمة وأدوات ومصادر بيانات مختلفة، بدل أن تكون كل عملية تكامل مخصصة من الصفر.
+تعلم:
+- ما هو MCP؟
+- MCP Client.
+- MCP Server.
+- Tools.
+- Resources.
+- Prompts.
+- كيف يتصل AI بأداة خارجية؟
+- ما الفرق بين API Integration وMCP؟
+- كيف تبني MCP Server بسيطًا؟
+- كيف تستخدم MCP مع Claude؟
+- كيف تتعامل مع الصلاحيات والمخاطر؟
+مشاريع:
+- MCP Server يقرأ بيانات من Database.
+- MCP Server يوفر أدوات لإجراء عمليات محددة.
+- توصيل Agent بأكثر من MCP Server.
+- نظام يربط AI مع أدوات العمل اليومية.
+مثال عملي:
+
+تخيل Agent لديه:
+- Tool لقراءة قاعدة بيانات.
+- Tool لقراءة ملفات.
+- Tool لإنشاء تقرير.
+- Tool لإرسال Draft بريد.
+الـ Agent يحدد ما يحتاجه لتحقيق هدفه، لكنك أنت تضع حدودًا لما يمكن أن يفعله.
+
+لا تعطي Agents صلاحيات مفتوحة على أنظمة الشركات. تعلّم Permission boundaries، approvals، security، logging.
+
+الشهر السادس: بناء AI Solutions جاهزة للشركات
+هذا الشهر لا أريد منك أن تتعلم 10 أدوات جديدة. أريد منك أن تجمع ما تعلمته.
+
+تعلم:
+- AI evaluation.
+- Testing.
+- Reliability.
+- Hallucinations.
+- Cost optimization.
+- Prompt versioning.
+- Logging.
+- Monitoring.
+- Privacy.
+- Security.
+- Deployment.
+- Human approval.
+- AI governance.
+السؤال الذي يجب أن تبدأ تسأله:
+ليس:
+كيف أعمل Agent؟
+
+بل:
+ما المشكلة؟ هل تحتاج AI أصلًا؟ هل تحتاج Workflow؟ هل تحتاج Agent؟ ما المخاطر؟ كيف أقيس النجاح؟ كم التكلفة؟ كيف أراقب النظام؟ كيف أضمن ألا يتصرف بشكل خاطئ؟
+
+مشروعك النهائي:
+
+ابنِ حلًا متكاملًا من اختيارك، مثل:
+- AI Operations Assistant.
+- HR Assistant.
+- AI Customer Support.
+- AI Document Processing.
+- AI Reporting System.
+- AI Education Assistant.
+- AI Business Intelligence Assistant.
+اجعله نظامًا متكاملًا، وليس مجرد Demo.
+
+
+3. شو الأدوات التي أريدك أن تتعلمها؟
+لا تتعلم 30 أداة. هذه القائمة كافية كبداية لمدة 6 أشهر.
+المجال	الأداة	الأولوية
+AI Models	Claude + ChatGPT	ضروري
+AI Automation	n8n	ضروري
+API	HTTP + REST + JSON	ضروري
+AI Development	Python basics	ضروري
+Database	PostgreSQL	ضروري
+RAG	Qdrant أو pgvector	ضروري
+Local AI	Ollama	مفيد
+AI Agents	Tool Calling	ضروري
+AI Integration	MCP	ضروري
+AI Coding	Claude Code	ضروري
+Version Control	Git/GitHub	ضروري
+Deployment	Docker	عندك أساس
+AI Evaluation	Testing + Evals	ضروري
+
+هل يجب أن أتعلم Python؟
+نعم، لكن لا أريدك أن تصبح Python Developer.
+
+تعلم ما يكفي لتتمكن من:
+- قراءة الكود.
+- تعديل كود موجود.
+- التعامل مع APIs.
+- التعامل مع JSON.
+- قراءة الأخطاء.
+- استخدام Libraries.
+- كتابة Functions.
+- بناء Scripts بسيطة.
+- التعامل مع البيانات.
+خصص 3–4 أسابيع لتعلم Python عمليًا بالتوازي، وليس أشهرًا في دراسة النظريات.
+
+4. كيف تتعلم فعلًا؟ برنامج أسبوعي
+بما أنك تعمل، لا أريد خطة مستحيلة.
+5 ساعات أسبوعيًا
+1.5 ساعة
+تعلم نظري
+دروس، مقالات، مفاهيم
+
+2.5 ساعة
+تطبيق عملي
+بناء وتجريب
+
+30 دقيقة
+قراءة
+Documentation
+
+30 دقيقة
+توثيق
+تلخيص ومراجعة
+
+
+
+مثلاً:
+- السبت: ساعة دراسة.
+- الأحد: ساعة تطبيق.
+- الثلاثاء: ساعة دراسة.
+- الأربعاء: ساعة ونصف بناء.
+- الخميس: نصف ساعة مراجعة + نصف ساعة توثيق.
+أيامك تتغير؟ ما في مشكلة. المهم 5 ساعات أسبوعيًا، وليس الالتزام بأيام محددة.
