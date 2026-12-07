@@ -1,0 +1,342 @@
+{
+  "name": "05 Smart Inbox Assistant (Gmail + Calendar + OpenRouter)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Class 4 demo: Smart Inbox Assistant\n**Gmail + Google Calendar + OpenRouter**\n\nWhat it does: a new email with **[CLASS-4]** in the subject arrives, the AI reads it, sorts it and writes a reply. If the sender asks for a meeting, the meeting is added to Google Calendar. The reply is saved as a Gmail **draft** (never sent).\n\n**You only add 3 credentials:**\n1. **Gmail** nodes (3): Gmail OAuth2 (your Google Client ID + Secret)\n2. **Add meeting to Calendar**: Google Calendar OAuth2 (same Client ID + Secret)\n3. **OpenRouter brain**: OpenRouter API key\n\n**Test:** send an email to the connected Gmail, subject e.g. \"[CLASS-4] Can we meet tomorrow at 3 pm?\". Click **Execute workflow**, then check Gmail Drafts and Google Calendar.",
+        "height": 520,
+        "width": 520,
+        "color": 3
+      },
+      "id": "7f70662b-3e7a-4bfb-bab6-031aa76260f3",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        -600
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Step 1: Trigger\nChecks Gmail every minute for **unread** emails with **[CLASS-4]** in the subject.",
+        "height": 200,
+        "width": 240,
+        "color": 7
+      },
+      "id": "7e136c99-2270-496b-9d77-967e1a496835",
+      "name": "Note 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Step 2: AI brain\nOpenRouter reads the email and fills a form: category, summary, is it a meeting, when, and a reply.",
+        "height": 200,
+        "width": 300,
+        "color": 7
+      },
+      "id": "ee4fdb57-1976-4d30-a0b8-69ea1f0ae000",
+      "name": "Note 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        250,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Step 3: Decide\nMeeting request? **Yes** goes up to Calendar, **No** goes straight to the draft.",
+        "height": 200,
+        "width": 240,
+        "color": 7
+      },
+      "id": "864a72e3-e5ec-488f-910b-92171bc49b0d",
+      "name": "Note 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        640,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Step 4: Act\nCreate the calendar event, then save the AI reply as a Gmail draft. A human checks it and presses Send.",
+        "height": 200,
+        "width": 300,
+        "color": 7
+      },
+      "id": "aa65cb54-1865-4e71-8fc1-35fcaca9a733",
+      "name": "Note 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        900,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "subject:\"[CLASS-4]\" -from:me",
+          "readStatus": "unread"
+        },
+        "options": {}
+      },
+      "id": "03d5fc5d-1db2-47ba-8b7b-5fb24cad5b7d",
+      "name": "New [CLASS-4] email",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Now: {{ $now.toISO() }}\nFrom: {{ $json.from.text }}\nSubject: {{ $json.subject }}\n\nEmail:\n{{ $json.text }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are the smart inbox assistant of Coffee Corner, a small coffee shop. Read the email and return ONLY the JSON fields asked for.\nRules:\n- category: one of \"Meeting request\", \"Customer question\", \"Complaint\", \"Order\", \"Other\".\n- summary: one short sentence (max 25 words) in English.\n- is_meeting: true only if the sender asks to meet, call, or book a time. Otherwise false.\n- meeting_title: short title like \"Meeting with <sender name> - <topic>\". Empty string if not a meeting.\n- meeting_start: the date and time they ask for, in ISO 8601 with the same timezone offset as \"Now\" (example 2026-12-10T15:00:00+03:00). Work out words like \"tomorrow\" or \"next Monday\" from \"Now\". If no time is given, use the next working day at 10:00. Empty string if not a meeting.\n- meeting_minutes: meeting length in minutes (default 30). 0 if not a meeting.\n- reply: a short, polite reply (under 120 words) in the same language as the email. If it is a meeting, confirm the date and time in plain words. Facts you may use: open every day 8 am to 10 pm; new this month: cold brew and pistachio cake. Do not invent prices or promises. If you do not know something, say a team member will follow up. Sign as: Coffee Corner Team."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "b2621020-7186-4cf8-9c12-1bd93b38ab01",
+      "name": "AI reads the email",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        300,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-4.1-mini",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "d0538786-ffa3-4e39-9417-f98c932446ac",
+      "name": "OpenRouter brain",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        240,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"category\": \"Meeting request\",\n  \"summary\": \"Sara asks to meet tomorrow at 3 pm to discuss a catering order.\",\n  \"is_meeting\": true,\n  \"meeting_title\": \"Meeting with Sara - catering order\",\n  \"meeting_start\": \"2026-12-10T15:00:00+03:00\",\n  \"meeting_minutes\": 30,\n  \"reply\": \"Hi Sara, thank you for your email...\"\n}",
+        "autoFix": false
+      },
+      "id": "d0fbe7fc-25de-451a-bf1c-1fc8b5f13fbd",
+      "name": "Answer format",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        440,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bd576cef-3e90-4685-bd36-9888806f5f2c",
+              "leftValue": "={{ $json.output.is_meeting }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "e84dfafa-c8c5-4b96-9fc5-c11f1bd81888",
+      "name": "Is it a meeting request?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        700,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "primary",
+          "mode": "list",
+          "cachedResultName": "Primary calendar"
+        },
+        "start": "={{ $json.output.meeting_start }}",
+        "end": "={{ DateTime.fromISO($json.output.meeting_start, { setZone: true }).plus({ minutes: $json.output.meeting_minutes || 30 }).toISO() }}",
+        "additionalFields": {
+          "summary": "={{ $json.output.meeting_title }}",
+          "description": "=Added by the Class 4 n8n demo.\nFrom: {{ $('New [CLASS-4] email').item.json.from.text }}\nSubject: {{ $('New [CLASS-4] email').item.json.subject }}\nSummary: {{ $json.output.summary }}"
+        }
+      },
+      "id": "749f8528-156b-46f8-8cf6-f5c439cbca23",
+      "name": "Add meeting to Calendar",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        940,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Re: {{ $('New [CLASS-4] email').item.json.subject }}",
+        "emailType": "text",
+        "message": "={{ $('AI reads the email').item.json.output.reply }}",
+        "options": {
+          "threadId": "={{ $('New [CLASS-4] email').item.json.threadId }}",
+          "sendTo": "={{ $('New [CLASS-4] email').item.json.from.value[0].address }}"
+        }
+      },
+      "id": "f494b6bb-0552-438b-992e-605961cb5bd2",
+      "name": "Draft reply (meeting)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1140,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Re: {{ $('New [CLASS-4] email').item.json.subject }}",
+        "emailType": "text",
+        "message": "={{ $('AI reads the email').item.json.output.reply }}",
+        "options": {
+          "threadId": "={{ $('New [CLASS-4] email').item.json.threadId }}",
+          "sendTo": "={{ $('New [CLASS-4] email').item.json.from.value[0].address }}"
+        }
+      },
+      "id": "ae199dd0-587f-4875-85ac-aec00195c370",
+      "name": "Draft reply (normal)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1140,
+        340
+      ]
+    }
+  ],
+  "connections": {
+    "New [CLASS-4] email": {
+      "main": [
+        [
+          {
+            "node": "AI reads the email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI reads the email": {
+      "main": [
+        [
+          {
+            "node": "Is it a meeting request?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it a meeting request?": {
+      "main": [
+        [
+          {
+            "node": "Add meeting to Calendar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Draft reply (normal)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add meeting to Calendar": {
+      "main": [
+        [
+          {
+            "node": "Draft reply (meeting)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter brain": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI reads the email",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer format": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI reads the email",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
