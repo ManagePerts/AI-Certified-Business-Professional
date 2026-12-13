@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "bean-orders": {
+      "type": "http",
+      "url": "https://YOURNAME.app.n8n.cloud/mcp/bean-orders",
+      "headers": {
+        "Authorization": "Bearer PASTE-YOUR-TOKEN-HERE"
+      }
+    }
+  }
+}

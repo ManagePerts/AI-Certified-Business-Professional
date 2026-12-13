@@ -1,0 +1,42 @@
+MAKE YOUR OWN SKILL WITH CLAUDE  (Lecture 7, Part 1)
+====================================================
+
+1) Open a NEW chat in Claude (claude.ai or the desktop app).
+   Check first: Settings > Capabilities > "Code execution and file creation"
+   (newer name: "Create and edit files") is ON.
+
+2) Copy the prompt below, fill in the [brackets], paste it, and send.
+
+---------------------------------------------------------------
+Help me create a skill.
+The task: [for example: writing replies to customer reviews]
+for my business: [name, what you sell, city].
+Voice: [3 words, for example: warm, short, respectful].
+Always: [2 rules, for example: thank the customer by name; invite them back].
+Never: [2 rules, for example: argue; promise refunds].
+Format: [how the answer should look, for example: 3 short lines + a signature].
+Ask me up to 5 questions first, then give me the skill folder as a .zip I can upload.
+---------------------------------------------------------------
+
+3) Answer Claude's questions with real rules from your job.
+
+4) Download the .zip. Upload it:
+   Customize > Skills > + > Create skill > Upload a skill
+   (newer layout: Plugins > Add > Upload plugin)
+
+5) Make sure the skill's switch is ON. Start a NEW chat and test it with 2 different requests.
+   Not right? Tell Claude: "Update the skill so that ..." and upload the new zip.
+
+IDEAS
+- Replies to Google / Instagram reviews
+- Price quotes for clients
+- A weekly report from my notes
+- Job posts
+- Meeting notes in my company's format
+- WhatsApp replies to common customer questions
+
+RULES FOR A GOOD SKILL
+- The description says WHAT the skill does and WHEN to use it. It is the only part Claude reads before deciding.
+- Rules are specific and testable ("max 2 emojis", not "not too many emojis").
+- Add one short example of a perfect answer.
+- No passwords, API keys or private customer data inside a skill.

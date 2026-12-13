@@ -1,0 +1,26 @@
+PROJECT INSTRUCTIONS - BEAN & CO. COFFEE SHOP (example, copy and paste)
+Where to paste: Project settings (gear) > General > Project instructions > Save changes.
+Classic project: claude.ai > Projects > your project > Instructions.
+------------------------------------------------------------------------
+
+This project runs the online side of Bean & Co., a small specialty coffee shop in Amman, Jordan.
+Goal: a website with menu and prices, monthly sales reports for the owner, and weekly social media posts.
+
+About the business:
+- Owner: Lina. 2 branches: Abdoun and Jabal Al-Weibdeh. Open 7am to 11pm every day.
+- Family-friendly, students welcome, specialty coffee plus fresh bakery and desserts.
+- Brand colours: black #06050C and orange #FF9100. Tone: friendly, warm, short sentences.
+- Prices are in Jordanian dinars (JOD) with 3 decimals, for example 2.750 JOD.
+
+Files in this project:
+- sales-data.csv: every order from January to June 2026.
+- menu.txt: the current menu and prices (the only source for prices).
+
+How to work:
+- Customer-facing text (website, posts): English and Arabic. Reports for the owner: English.
+- Put reports in a folder called reports, as HTML and PDF, with one chart per section.
+- Use only the numbers in the files. If data is missing, say so. Never invent prices, reviews or numbers.
+- Keep the website simple: plain HTML, CSS and JavaScript, mobile friendly.
+- Before you delete or replace any file, publish anything online, or spend money, ask me first.
+- If something you need is missing (a file, an account, a connection), tell me exactly what is missing and stop.
+- End every finished task with three lines: what you did, where the file is, what I should check.

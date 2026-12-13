@@ -1,0 +1,193 @@
+{
+ "name": "06 Bean & Co. Orders: Claude Code to Google Sheets + Gmail",
+ "nodes": [
+  {
+   "parameters": {
+    "content": "## 06 Bean & Co. orders: MCP server for Claude Code\nGives Claude Code 2 tools: **log_order_to_sheet** and **send_order_email**.\n\n1. Make a Google Sheet named *Bean & Co. Orders* with a tab named **Orders**. Row 1 headers (exactly): Date, Customer, Phone, Items, Total (JOD), Pickup, Notes.\n2. **Bean & Co. Orders MCP**: Authentication = Bearer Auth. Create a credential and invent a long random token. Keep it secret.\n3. **log_order_to_sheet**: choose your Google Sheets credential (n8n Cloud: Sign in with Google). Replace PASTE-YOUR-GOOGLE-SHEET-URL-HERE with your sheet link.\n4. **send_order_email**: choose your Gmail credential. Replace PASTE-SHOP-EMAIL-HERE with the shop inbox.\n5. Publish (activate) the workflow. Copy the **Production URL** from the MCP node.\n6. Claude Code: claude mcp add --transport http bean-orders <Production URL> --header \"Authorization: Bearer <token>\"\n\nNo real credentials are in this file.",
+    "height": 520,
+    "width": 520,
+    "color": 5
+   },
+   "id": "e30bb9e7-8cfb-4307-b3f9-92ea039f9ea8",
+   "name": "Read me",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -620,
+    -200
+   ]
+  },
+  {
+   "parameters": {
+    "authentication": "bearerAuth",
+    "path": "bean-orders",
+    "instructions": "Order tools for Bean & Co., a coffee shop in Amman. Use log_order_to_sheet to record a customer order, then send_order_email to tell the shop. Never guess a price or total: leave it empty if the user did not say it."
+   },
+   "id": "6d4134ae-1807-40d3-92d5-5c2878684255",
+   "name": "Bean & Co. Orders MCP",
+   "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+   "typeVersion": 2,
+   "position": [
+    0,
+    0
+   ],
+   "webhookId": "869970df-b85c-43d5-84f1-a0e2019dbf20"
+  },
+  {
+   "parameters": {
+    "descriptionType": "manual",
+    "toolDescription": "Add one customer order as a new row in the Bean & Co. Orders Google Sheet. Call once per order.",
+    "operation": "append",
+    "documentId": {
+     "__rl": true,
+     "value": "PASTE-YOUR-GOOGLE-SHEET-URL-HERE",
+     "mode": "url"
+    },
+    "sheetName": {
+     "__rl": true,
+     "value": "Orders",
+     "mode": "name"
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "Date": "={{ $now.setZone('Asia/Amman').toFormat('yyyy-MM-dd HH:mm') }}",
+      "Customer": "={{ $fromAI('customer', 'Customer full name', 'string') }}",
+      "Phone": "={{ $fromAI('phone', 'Customer phone number, or empty if not given', 'string') }}",
+      "Items": "={{ $fromAI('items', 'What the customer ordered, with quantities, e.g. 2 Cardamom Latte, 1 Date & Tahini Cake', 'string') }}",
+      "Total (JOD)": "={{ $fromAI('total', 'Order total in JOD as a number. Only if the user said it; otherwise empty. Never guess.', 'string') }}",
+      "Pickup": "={{ $fromAI('pickup', 'Pick-up day and time, e.g. today 17:00', 'string') }}",
+      "Notes": "={{ $fromAI('notes', 'Special requests such as no sugar, or empty', 'string') }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "Date",
+       "displayName": "Date",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "Customer",
+       "displayName": "Customer",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "Phone",
+       "displayName": "Phone",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "Items",
+       "displayName": "Items",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "Total (JOD)",
+       "displayName": "Total (JOD)",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "Pickup",
+       "displayName": "Pickup",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "Notes",
+       "displayName": "Notes",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      }
+     ],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false
+    },
+    "options": {}
+   },
+   "id": "59a7cf70-89eb-4ab2-befe-b90b1a32c011",
+   "name": "log_order_to_sheet",
+   "type": "n8n-nodes-base.googleSheetsTool",
+   "typeVersion": 4.6,
+   "position": [
+    -120,
+    260
+   ]
+  },
+  {
+   "parameters": {
+    "descriptionType": "manual",
+    "toolDescription": "Send an email to the Bean & Co. shop inbox about a new order. Use after log_order_to_sheet.",
+    "sendTo": "PASTE-SHOP-EMAIL-HERE",
+    "subject": "={{ $fromAI('subject', 'Email subject, e.g. New order: Omar Haddad, pick-up 17:00', 'string') }}",
+    "emailType": "text",
+    "message": "={{ $fromAI('message', 'Short email body listing customer, phone, items, total, pick-up time and notes', 'string') }}",
+    "options": {
+     "appendAttribution": false
+    }
+   },
+   "id": "369be189-2c20-4ae2-8efd-9710bdd6206e",
+   "name": "send_order_email",
+   "type": "n8n-nodes-base.gmailTool",
+   "typeVersion": 2.1,
+   "position": [
+    140,
+    260
+   ],
+   "webhookId": "d09f95a6-5573-437a-a8c8-c1bf91acd0eb"
+  }
+ ],
+ "connections": {
+  "log_order_to_sheet": {
+   "ai_tool": [
+    [
+     {
+      "node": "Bean & Co. Orders MCP",
+      "type": "ai_tool",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "send_order_email": {
+   "ai_tool": [
+    [
+     {
+      "node": "Bean & Co. Orders MCP",
+      "type": "ai_tool",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}

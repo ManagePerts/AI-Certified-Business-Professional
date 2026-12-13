@@ -1,0 +1,44 @@
+PROJECTS - STUDENT ACTIVITIES (Lecture 6, about 10 minutes in class + homework)
+==============================================================================
+New Projects (with coordinator): claude.ai/code > Projects (or desktop app > Code tab > Projects).
+No Projects item? It is rolling out gradually (waitlist: claude.com/form/projects).
+Use a classic project instead: claude.ai > Projects > Create project (free plan: up to 5 projects).
+
+ACTIVITY 1 - CREATE THE PROJECT (goal + context)
+- New project > Name: Bean & Co.
+- "What do you want to work on?": Run the cafe's website, menu and monthly reports.
+- Click + and upload Practice-Files\sales-data.csv and Practice-Files\menu.txt.
+- Keep "Project coordinator" ON > Create project.
+Check: the project chat opens; the files are in the Context tab.
+
+ACTIVITY 2 - INSTRUCTIONS
+- Gear icon > Project settings > General > Project instructions.
+- Paste Project-Instructions-Coffee-Shop.txt > Save changes.
+Check: ask in the project chat "What are my rules for prices?" It should say JOD with 3 decimals, never invent.
+
+ACTIVITY 3 - MEMORY
+- In the project chat type: Remember: the owner is called Lina and she prefers reports of one page.
+- Open Project settings > Memory. Find the new memory file (under Auto memory).
+- Then type: Forget that reports must be one page; two pages is fine now.
+Check: the memory file changed. (Memory must be ON: claude.ai > Settings > Capabilities > Memory.)
+
+ACTIVITY 4 - THREADS
+- Send ONE message with two tasks:
+  "1) Make a menu web page in English and Arabic from menu.txt.
+   2) Write a short sales summary for June from sales-data.csv."
+- Watch the Overview pane: two threads start (Working > Ready / Idle).
+Check: each thread delivers a file in the Context tab.
+
+ACTIVITY 5 - STEER
+- Open the menu thread and write: "Add a 'New this week' box at the top."
+- Go back to the project chat and type: "Give me a status update on every thread."
+- Tell the coordinator: "From now on, propose threads and wait for my OK before starting them."
+Check: the coordinator answers with a short status; the preference is saved in memory.
+
+HOMEWORK - YOUR OWN PROJECT
+- Fill Project-Instructions-Template.txt for your job or business.
+- Create the project, paste the instructions, ask it to remember 2 facts, and give it one real task.
+- Do not upload confidential company data unless your company allows it.
+
+Usage tip (Pro plan): every thread is a full session and uses your limit faster.
+Say: "Run at most one thread at a time" and "Answer small questions here instead of starting a thread."

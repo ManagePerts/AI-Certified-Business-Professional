@@ -1,0 +1,52 @@
+CLAUDE CODE PRACTICE PROMPTS - Lecture 6, Practical AI for Everyone
+====================================================================
+How to use: open the Claude desktop app > Code tab > Local > Open folder...
+(or open a terminal in the folder and type: claude). Copy one prompt, paste, press Enter.
+Safety: always work on a COPY of the folder. Start in Plan mode, read the plan, then say "go ahead".
+
+--- TASK 1: ORGANISE A MESSY FOLDER (folder: Practice-Files\messy-folder) ---
+Look at all the files in this folder. Propose a simple folder structure
+(for example Invoices, Images, Documents, Sales-data) and clearer file names
+(lowercase, dates as YYYY-MM-DD, no "final final" or "(1)").
+Also point out files that look like duplicates.
+Show me everything as a table first. Do not move, rename or delete anything until I say "go ahead".
+After you finish, write every change into changes.txt.
+
+Follow-up ideas:
+- "Undo the changes using changes.txt."
+- "Which file mentions the supplier Al-Bunn? Summarise what it says."
+
+--- TASK 2: ANALYSE A SALES SHEET (folder: Practice-Files) ---
+Plan first. Use @sales-data.csv (a coffee shop, January to June 2026, prices in JOD).
+1. Total sales and number of orders per month.
+2. Top 5 products by revenue, and the weakest 3.
+3. Best and worst day of the week. Compare the two branches.
+4. Make 2 charts as PNG files.
+5. Write a one-page report as reports/sales-report.html with the charts
+   and 3 practical recommendations for the owner.
+Do not change sales-data.csv. Tell me how you calculated each number.
+
+Follow-up ideas:
+- "Make the same report as a Word file."
+- "Do the same with sales-data.xlsx and add a Summary sheet to a NEW Excel file."
+- "Which product grew most from January to June?"
+
+--- TASK 3: RUN THINGS ---
+Make a simple, good-looking menu page for the cafe from @menu.txt
+(English, dark background, orange accent). Save it as menu.html and open it in my browser.
+
+--- TASK 4: A SMALL TOOL YOU CAN REUSE ---
+Make a small tool that turns any CSV file in this folder into a clean Excel file
+with bold headers and a total row. Explain in 3 simple steps how I run it next time.
+
+--- TASK 5: YOUR OWN TASK (4-part request) ---
+Goal:   [what you want at the end]
+Files:  [@file names]
+Output: [format + file name + folder]
+Rules:  Plan first. Do not delete anything. Ask before moving files.
+
+--- USEFUL COMMANDS ---
+@file     point at a file           /init     create CLAUDE.md (notes Claude reads every time)
+/clear    start fresh               /compact  shrink a long chat
+/model    change the model          Esc / Stop  stop Claude now
+"Remember that ..."  adds a rule to CLAUDE.md

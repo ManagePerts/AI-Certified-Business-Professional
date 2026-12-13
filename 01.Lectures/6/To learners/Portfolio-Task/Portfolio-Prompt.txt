@@ -1,0 +1,57 @@
+PORTFOLIO PROMPT - Lecture 6 (copy everything below the line, fill the [brackets])
+Where: claude.ai/code with your repository "yourusername.github.io" selected
+   or: Claude desktop app > Code tab > Local > your portfolio folder
+Before you start (cloud): rename your photo to me.jpg, then in the repo: Add file > Upload files > Commit changes
+------------------------------------------------------------------------------------------
+
+Build my personal one-page portfolio website in this repository.
+
+Technical rules:
+- Plain HTML, CSS and JavaScript only (no frameworks, no build step), so GitHub Pages can show it directly.
+- Files: index.html (at the top level of the repo), style.css, script.js, and an assets folder.
+- My photo is me.jpg (uploaded at the top of the repo, or already in assets). Move it to assets/me.jpg.
+  If there is no photo, show a circle with my initials instead.
+- Must look good on phones and laptops. Smooth scrolling. A sticky top menu with links to each section.
+- Add a README.md that explains in simple words how I change the text and the photo later.
+
+About me:
+- Name: [YOUR NAME]
+- Job title: [e.g. Business Analyst / HR Specialist / Marketing Coordinator]
+- City: [CITY, COUNTRY]
+- One-line pitch: [e.g. I turn messy data into clear decisions, with a little help from AI.]
+- My story (5 lines): [WHO YOU ARE, WHAT YOU DO, WHAT YOU ARE GOOD AT, WHAT YOU WANT NEXT]
+
+Skills (show as small chips): [SKILL 1], [SKILL 2], [SKILL 3], [SKILL 4], [SKILL 5], [SKILL 6]
+AI tools I use (chips): Claude, Claude Code, n8n, OpenCode, OpenRouter
+
+Projects (3 cards, each with title, 2 lines and a link button):
+1. [TITLE] - [2 LINES] - [LINK or "#"]
+2. [TITLE] - [2 LINES] - [LINK or "#"]
+3. [TITLE] - [2 LINES] - [LINK or "#"]
+(Ideas from this course: "Coffee shop sales report with Claude Code", "Smart inbox automation with n8n",
+ "My first profile page with OpenCode".)
+
+Contact section: email [EMAIL] (mailto link), LinkedIn [URL], GitHub [URL]. A "Download CV" button
+linking to assets/cv.pdf (I will upload it later; hide the button if the file is not there).
+
+Style:
+- Dark background, accent colour [#FF9100 or your colour], white text, modern and clean.
+- Headings font: Poppins; body: Inter (Google Fonts).
+- Sections: Home (photo, name, title, pitch, buttons), About + Skills, Projects, Contact, footer with the year.
+
+Process:
+1. Show me the plan first (sections and files). Wait for my OK.
+2. Build it. Check that all links work and the page has no errors.
+3. Tell me what you made and what I should check.
+4. When I say so: commit with a clear message and open a pull request (cloud),
+   or commit and push to my GitHub repository (local).
+
+------------------------------------------------------------------------------------------
+IMPROVE IT AFTERWARDS (examples):
+- "Make my photo round with an orange border."
+- "Add an Arabic version with a language switch button (right-to-left)."
+- "Add a section 'Certificates' with the Practical AI for Everyone course."
+- "Use bigger titles and more space between sections."
+
+PUBLISH (once): repo > Settings > Pages > Source: Deploy from a branch > Branch: main, / (root) > Save.
+Your site: https://yourusername.github.io  (can take 1-10 minutes the first time)
