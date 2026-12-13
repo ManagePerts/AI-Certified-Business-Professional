@@ -1,0 +1,24 @@
+ORDER PROMPTS FOR CLAUDE CODE  (Lecture 7, Part 6)
+==================================================
+Use these after Claude Code is connected to your n8n workflow (see Setup-Steps.txt).
+Claude Code asks permission before each tool call: read it, then approve.
+
+1) A clear order
+Log a new order: Omar Haddad, 0791234567, 2 cardamom lattes and 1 date & tahini cake,
+total 9.5 JOD, pick-up today at 5 PM, no sugar. Then email the shop about it.
+
+2) A messy customer message
+Sara wants the usual cold brew at 8 tomorrow, she'll pay 3.5. Log it and tell the shop.
+
+3) Missing information (Claude should ASK, not guess)
+Log an order for Khaled: 3 croissants for pick-up at noon.
+
+4) Several orders at once
+Log these orders and send one email per order:
+- Rana, 2 iced lattes, 4.5 JOD, 13:30
+- Yousef, 1 cardamom latte + 1 cake, 5 JOD, 14:00
+
+TIP: add a CLAUDE.md file in your folder with the shop rules, for example:
+  - Never guess a price or total. Ask me.
+  - Pick-up times use 24-hour format.
+  - Always email the shop after logging an order.

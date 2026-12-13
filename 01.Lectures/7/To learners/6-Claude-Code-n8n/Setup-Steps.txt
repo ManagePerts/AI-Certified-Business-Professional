@@ -1,0 +1,49 @@
+CLAUDE CODE + n8n: SETUP STEPS  (Lecture 7, Part 6)
+===================================================
+Goal: one sentence in Claude Code -> new row in Google Sheets + email to the shop.
+Builds on Lecture 4 (n8n MCP Server Trigger). No real credentials are in these files.
+
+A. GOOGLE SHEET
+1. Create a Google Sheet named "Bean & Co. Orders".
+2. Rename the first tab to: Orders
+3. Row 1 headers, exactly (copy from Orders-Sheet-Headers.csv):
+   Date | Customer | Phone | Items | Total (JOD) | Pickup | Notes
+4. Copy the sheet's link from the address bar.
+
+B. n8n (n8n Cloud recommended: Google sign-in is one click)
+1. Workflows > Create workflow > ... menu > Import from file > 06-Bean-Orders-MCP-Sheet-Email.json
+2. Open "Bean & Co. Orders MCP": Authentication = Bearer Auth > Create new credential >
+   invent a long random token (for example 32 letters and numbers). Save it somewhere safe.
+3. Open "log_order_to_sheet": Credential = Google Sheets (Sign in with Google).
+   Document: replace PASTE-YOUR-GOOGLE-SHEET-URL-HERE with your sheet link. Sheet: Orders.
+4. Open "send_order_email": Credential = Gmail (Sign in with Google).
+   To: replace PASTE-SHOP-EMAIL-HERE with the shop inbox (use your own email for class).
+5. Save, then Publish / activate the workflow.
+6. Open the MCP node > Production URL > copy it.
+   It looks like: https://YOURNAME.app.n8n.cloud/mcp/bean-orders
+
+C. CONNECT CLAUDE CODE
+Option 1 - Terminal (Windows PowerShell: one line):
+  claude mcp add --transport http bean-orders https://YOURNAME.app.n8n.cloud/mcp/bean-orders --header "Authorization: Bearer PASTE-YOUR-TOKEN-HERE"
+Then start Claude Code (type: claude) and type /mcp  -> bean-orders should be connected with 2 tools.
+
+Option 2 - Desktop app, no terminal:
+  1. Copy mcp-template.json into your practice folder and rename it to exactly: .mcp.json
+     (with the dot at the start. Windows: turn on View > Show > File name extensions first.)
+  2. Open it in Notepad, paste your Production URL and token, save.
+  3. Claude desktop app > Code tab > Local > open that folder. Approve the "bean-orders"
+     server when asked.
+
+D. TEST
+Paste prompt 1 from Order-Prompts.txt. Approve the tool calls. Check the sheet and the inbox.
+
+TROUBLESHOOTING
+- /mcp says failed or shows no tools: the workflow is not published, you used the Test URL,
+  or the header is wrong (it must be the word Bearer, a space, then the token).
+- Values in the wrong columns: the sheet headers must match exactly.
+- No email: Gmail credential not signed in, or the To address is still PASTE-SHOP-EMAIL-HERE.
+- See every call in n8n > Executions.
+
+SAFETY
+- Never put a real token in a file you push to GitHub. Add .mcp.json to .gitignore.
+- Use a test sheet and your own email while learning.

@@ -1,0 +1,29 @@
+PROJECT INSTRUCTIONS TEMPLATE - fill the [brackets], delete what you don't need
+------------------------------------------------------------------------------
+Project name: [e.g. "My job search" / "Monthly HR reports" / "Shop website"]
+Goal (one line, goes in "What do you want to work on?"): [what the whole project is for, with a date if possible]
+
+This project is about [who you are / your business / your team, in 1-2 sentences].
+Goal: [the same one-line goal].
+
+Important facts:
+- [fact 1: e.g. company name, city, opening hours]
+- [fact 2: e.g. customers / audience]
+- [fact 3: e.g. brand colours, tone of voice]
+- [fact 4: e.g. currency, units, date format]
+
+Files you can use:
+- [file name]: [what it contains]
+- [file name]: [what it contains]
+
+How to work:
+- Language: [e.g. English for reports, Arabic for customers].
+- Output: [e.g. Word files in the reports folder / one-page summaries].
+- Use only the information in my files. If something is missing, ask; never invent numbers.
+- Ask me before deleting files, publishing anything, or contacting anyone.
+- Keep it short: [e.g. bullet points, max one page].
+- When a task is done, tell me what you did, where the result is, and what I should check.
+
+Things to remember (or say "Remember ..." in the project chat later):
+- [preference 1]
+- [preference 2]

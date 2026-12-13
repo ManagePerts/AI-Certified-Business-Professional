@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sara Khalil · Business Analyst</title>
+  <meta name="description" content="Portfolio of Sara Khalil, business analyst who turns data into clear decisions with AI tools.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#home">SK<span>.</span></a>
+    <button class="menu-btn" aria-label="Open menu" aria-expanded="false">☰</button>
+    <nav class="links">
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <div class="hero-text">
+        <p class="kicker">Business Analyst · Amman, Jordan</p>
+        <h1>Hi, I’m <span class="accent">Sara Khalil</span></h1>
+        <p class="pitch">I turn messy data into clear decisions, with a little help from AI.</p>
+        <div class="buttons">
+          <a class="btn primary" href="#contact">Contact me</a>
+          <a class="btn ghost" id="cv-btn" href="assets/cv.pdf" download>Download CV</a>
+        </div>
+      </div>
+      <div class="photo-wrap">
+        <img id="photo" src="assets/me.jpg" alt="Photo of Sara Khalil">
+        <div id="initials" class="initials" hidden>SK</div>
+      </div>
+    </section>
+
+    <section id="about" class="section">
+      <h2>About me</h2>
+      <p class="story">I have five years of experience in retail and hospitality operations. I love finding the story behind the numbers: which product sells, which day is slow, what customers really want. In the Practical AI for Everyone course I learned to use AI agents to clean data, build reports and automate boring tasks. Next, I want to help small businesses grow with data.</p>
+      <h3>Skills</h3>
+      <ul class="chips">
+        <li>Excel &amp; data cleaning</li><li>Sales analysis</li><li>Reporting</li><li>Process improvement</li><li>Presentations</li><li>Arabic &amp; English</li>
+      </ul>
+      <h3>AI tools I use</h3>
+      <ul class="chips alt">
+        <li>Claude</li><li>Claude Code</li><li>n8n</li><li>OpenCode</li><li>OpenRouter</li>
+      </ul>
+    </section>
+
+    <section id="projects" class="section">
+      <h2>Projects</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Coffee shop sales report</h3>
+          <p>Analysed six months of orders with Claude Code: best products, busy days and three recommendations for the owner.</p>
+          <a class="btn small" href="#">View project</a>
+        </article>
+        <article class="card">
+          <h3>Smart inbox automation</h3>
+          <p>An n8n workflow that reads new emails, sorts them with AI and drafts polite replies for review.</p>
+          <a class="btn small" href="#">View project</a>
+        </article>
+        <article class="card">
+          <h3>My first profile page</h3>
+          <p>A personal web page built with the OpenCode agent in the terminal and published on GitHub Pages.</p>
+          <a class="btn small" href="#">View project</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="contact" class="section contact">
+      <h2>Let’s talk</h2>
+      <p>Open to analyst roles and freelance projects.</p>
+      <div class="buttons center">
+        <a class="btn primary" href="mailto:sara.khalil@example.com">Email me</a>
+        <a class="btn ghost" href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn ghost" href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>© <span id="year"></span> Sara Khalil · Built with Claude Code · Hosted on GitHub Pages</footer>
+  <script src="script.js"></script>
+</body>
+</html>

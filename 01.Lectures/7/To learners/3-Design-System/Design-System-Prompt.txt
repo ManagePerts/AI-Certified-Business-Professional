@@ -1,0 +1,49 @@
+BEAN & CO. DESIGN SYSTEM  (Lecture 7, Part 3)
+=============================================
+
+BEFORE YOU START
+- Settings > Capabilities > Design systems > Manage   (or Settings > Design systems)
+  Beta, on by default for Pro, Max, Ultra and Team. Not available on the Free plan.
+- Better results with real material: upload a logo, a photo of the menu, screenshots of the
+  shop's Instagram, or the website link.
+
+STEP 1: BUILD THE DESIGN SYSTEM (paste in a new chat)
+---------------------------------------------------------------
+Build a design system for Bean & Co., a specialty coffee shop in Amman (owner: Lina).
+Feeling: warm, cosy, modern, local.
+Colours: coffee brown, cream, and a cardamom green accent.
+Fonts: a friendly rounded font for titles and a clean font for text. Both must also
+support Arabic.
+Include: colour codes with when to use each one, text sizes, button style, card style,
+photo style, the brand voice (3 rules), and 3 "never do" rules.
+Show it as a one-page preview.
+---------------------------------------------------------------
+
+STEP 2: REFINE (examples)
+- Make the green softer and use it only for buttons.
+- Add a dark version for evening menus.
+- Add the logo I uploaded to the header of the preview.
+
+STEP 3: SLIDES
+---------------------------------------------------------------
+/slides Make a 6-slide deck for Bean & Co.'s new "Study Corner" offer for students
+during exams: the problem, the offer, opening hours, the menu, a quote from a customer,
+and a call to action. Use the Bean & Co. design system.
+---------------------------------------------------------------
+Export > PowerPoint (or PDF / HTML).
+
+STEP 4: WEB PAGE  (attach menu.txt from Lecture 6 Practice-Files)
+---------------------------------------------------------------
+/design A one-page website for Bean & Co.: a hero with a photo, the signature drinks
+with prices from menu.txt (do not invent prices), opening hours, a map link and a
+WhatsApp order button. Mobile first. Use the Bean & Co. design system.
+---------------------------------------------------------------
+Then: "Show me the mobile version."   Export > HTML (or the whole project as .zip).
+Bonus: publish the HTML on GitHub Pages like your portfolio in Lecture 6.
+
+YOUR OWN BUSINESS
+Replace "Bean & Co." and the description with your own business, and upload your real logo.
+
+IF YOU DO NOT SEE DESIGN SYSTEMS
+Ask in a normal chat: "Make a one-page brand guide for Bean & Co. as an artifact" and
+paste that guide into your slides and page prompts.

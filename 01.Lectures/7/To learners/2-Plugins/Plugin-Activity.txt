@@ -1,0 +1,35 @@
+PLUGINS ACTIVITY  (Lecture 7, Part 2)
+=====================================
+
+INSTALL
+1. Customize > Plugins   (or go to claude.ai/customize/plugins)
+2. Discover: open "Design" (if you do not see it, try "Marketing").
+3. Read what it contains (Skills tab, Connectors tab). Click Add.
+4. Plugin connectors are NOT connected automatically. Connect only the apps you need.
+Note: plugins from the directory need a paid plan (Pro, Max, Team, Enterprise).
+
+DEMO 1: the plugin (method)
+Type / in the message box, choose the plugin's UX copy skill (for example /design:ux-copy), then:
+
+  Write the text for the Bean & Co. online order page: the main heading, a one-line
+  intro, the order button, the message after ordering, and an error message if the
+  phone number is missing.
+
+DEMO 2: your skill (brand)
+In the same chat:
+
+  Now use the business-post skill to announce the new online order page on
+  Instagram, Facebook and LinkedIn.
+
+DISCUSS
+- What did the plugin add that your skill does not know?  (expert method)
+- What did your skill add that the plugin does not know?  (your brand, your rules)
+
+EXTRA (if time)
+- Use the plugin's design review skill (for example /design:design-critique) on a screenshot
+  of the Bean & Co. web page you make in Part 3.
+
+SAFETY
+- Read a plugin before adding it. Directory plugins are reviewed by Anthropic; a plugin
+  from a link or a file is not.
+- Turn off or remove plugins you do not use (open the plugin > Disable plugin, or menu > Remove).

@@ -1,0 +1,52 @@
+SCHEDULED TASK PROMPTS  (Lecture 7, Part 4)
+===========================================
+
+WHERE
+Left sidebar > Scheduled  (or claude.ai/scheduled-task) > New task
+  - Create with Claude: Claude asks you questions and proposes the task
+  - Set up manually: name, prompt, approval mode, frequency, model
+Frequencies: hourly, daily, weekdays, weekly, or manual (run on demand).
+Paid plans (Pro and higher). Runs in the cloud: your computer can sleep.
+Press "Run now" to test. Pause, edit or delete any time.
+Tip: choose 8:07 instead of 8:00. Runs exactly on the hour can start a few minutes late.
+
+---------------------------------------------------------------
+1) DAILY MORNING BRIEF   (weekdays, 8:07 AM)
+   Needs: Gmail and Google Calendar connected (Customize > Connectors)
+---------------------------------------------------------------
+You are Lina's assistant at Bean & Co. coffee shop in Amman.
+1. From my Google Calendar: list today's meetings and deliveries with their times.
+2. From Gmail (last 24 hours): list emails from customers or suppliers that need a
+   reply. One line each: who, what they want.
+3. Finish with "Top 3 for today": the three most important things to do first.
+Keep it under 150 words. Do not send, reply to, or delete anything.
+
+---------------------------------------------------------------
+2) WEEKLY POST IDEAS   (Sunday, 7:07 PM)
+   Needs: the business-post skill turned on
+---------------------------------------------------------------
+Use the business-post skill.
+Give me 3 post ideas for Bean & Co. for the coming week: one about a product, one
+behind-the-scenes, one about the community. For each: a title, the Instagram version,
+and a photo idea. Do not invent prices or offers.
+
+---------------------------------------------------------------
+3) SUPPLIER REMINDER   (weekly, Thursday 10:07 AM)
+---------------------------------------------------------------
+Remind me to place the weekly supplier order for Bean & Co.: coffee beans, milk,
+cups and lids. Show a short checklist I can copy into WhatsApp. Do not contact anyone.
+
+---------------------------------------------------------------
+4) CLAUDE CODE VERSION (for a GitHub repository, e.g. your portfolio)
+---------------------------------------------------------------
+claude.ai/code/routines > New task, or in Claude Code type:
+/schedule every Monday at 9am check my portfolio site for broken links and spelling
+mistakes, and open a pull request with the fixes
+(research preview, Pro and higher, at most once per hour)
+
+SAFETY CHECKLIST
+[ ] The prompt says what NOT to do (send, delete, buy)
+[ ] Approval mode is careful while you test
+[ ] Only the connectors the task needs are included
+[ ] You checked the first result with "Run now"
+Remember: each run uses part of your plan's usage.

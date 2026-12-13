@@ -1,0 +1,35 @@
+CLAUDE DUET: GETTING STARTED  (Lecture 7, Part 5)
+=================================================
+Facts checked 12 December 2026. Source: claude.com/resources/articles/claude-duet
+
+WHAT IT IS
+A separate app from Anthropic: a proactive personal agent. It watches your connected apps,
+messages you when something needs your attention, works on tasks in the background on its
+own cloud computer and browser, and checks with you before acting for you.
+
+ACCESS
+- Plans: Pro, Max, Ultra, Team (shares your plan's usage limits)
+- Where: Claude Duet app (iOS, Android, Mac) and claude.ai/duet
+- Out of research preview since 10 December 2026, no waitlist
+- Not yet available in the UK, the EEA or Switzerland
+
+FIRST WEEK PLAN
+Day 1  Install, sign in. Your Claude memory, skills and connected apps carry over.
+Day 1  Tell Duet what you want to hear about, for example:
+       "Message me about customer emails that wait more than 4 hours, supplier changes,
+        and calendar clashes. Do not message me about newsletters."
+Day 2  Read the morning brief. Tell it what was useful and what was noise.
+Day 3  Give it a background task:
+       "Prepare a one-page summary of last month's supplier invoices from my Gmail."
+Day 5  Ask it to draft (not send) replies to two customer emails, using my business-post voice.
+Day 7  Review: what saved time? What should it stop doing?
+
+SAFETY
+- It asks before important actions (sending email, buying). Some actions are never allowed
+  (moving money between accounts, trading).
+- It blocks sharing card and ID numbers and does not see your passwords.
+- It can misjudge what is urgent: read before you approve.
+- Disconnect any app any time.
+
+NO ACCESS?
+Use a scheduled task for a similar morning brief (see 4-Scheduled-Tasks).
